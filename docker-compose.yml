@@ -6,6 +6,9 @@ services:
     expose:
       - 3000
     restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_started
     environment:
       - NODE_ENV=production
       - PORT=3000

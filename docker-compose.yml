@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     expose:
       - 3000
+    restart: unless-stopped
     environment:
       - NODE_ENV=production
       - PORT=3000

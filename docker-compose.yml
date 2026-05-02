@@ -20,7 +20,7 @@ services:
       traefik.http.routers.groupgifts.tls: "true"
       traefik.http.services.groupgifts.loadbalancer.server.port: "3000"
       kuma.groupgifts.http.name: "Group Gifts"
-      kuma.groupgifts.http.url: "http://server:3000"
+      kuma.groupgifts.http.url: "https://gifts.filippo-orru.com"
     volumes:
       - ./service-account.json:/service-account.json:ro
     networks:

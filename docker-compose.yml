@@ -19,6 +19,8 @@ services:
       traefik.http.routers.groupgifts.entrypoints: "https"
       traefik.http.routers.groupgifts.tls: "true"
       traefik.http.services.groupgifts.loadbalancer.server.port: "3000"
+      kuma.groupgifts.http.name: "Group Gifts"
+      kuma.groupgifts.http.url: "http://server:3000"
     volumes:
       - ./service-account.json:/service-account.json:ro
     networks:
@@ -35,4 +37,4 @@ services:
 networks:
   traefik:
     external: true
-    name: traefik_proxy
+    name: traefik_proxyoup

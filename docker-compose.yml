@@ -38,4 +38,4 @@ services:
 networks:
   traefik:
     external: true
-    name: traefik_proxyoup
+    name: traefik_proxy

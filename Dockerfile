@@ -7,7 +7,7 @@ RUN corepack enable
 FROM base AS prod
 
 RUN mkdir -p /app
-COPY pnpm-lock.yaml /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml /app/
 WORKDIR /app
 RUN pnpm fetch --prod
 

@@ -20,6 +20,36 @@ It works like this:
 ![Screenshot of balance](./_readme/balance.png)
 *After Christmas is over, check the **balance** page to see who owes and who gets money.*
 
+## Features
+
+- **No accounts**: share one invite link, and each friend just picks who they are
+- **Secret chats**: every member has a group chat they can't see, so the others can plan surprises
+- **Bought markers**: others can tick off wishes as bought, without the wisher ever seeing it
+- **Flexible budgets**: set your budget per person, and mark it as flexible if you're willing to chip in more when the group overspends
+- **Max or fixed budget**: optionally cap individual budgets, or give everyone the same budget
+- **Secret mode**: members only see who they buy for, not who buys for everyone else
+- **Balance**: after Christmas, see exactly who owes money to whom, and mark payments as done
+- **Email notifications** when the person you buy for edits their wishlist, plus a digest of new chat messages
+- Available in **English** and **German**
+
 ## Email notifications
 
 Members can enter their email address in a group to get notified when the person they buy gifts for edits their wishlist, plus a periodic digest of new chat messages. Configure SMTP via `NUXT_EMAIL_*` env vars (see [`.env.example`](./.env.example)); emails are disabled while `NUXT_EMAIL_SMTP_HOST` is empty.
+
+## Tech stack
+
+- [Nuxt 3](https://nuxt.com) with Vue 3, Pinia and `@nuxtjs/i18n`
+- Tailwind CSS & daisyUI
+- MongoDB via `nuxt-mongoose`
+- Nodemailer (SMTP) for email notifications
+
+## Development
+
+```sh
+pnpm install
+pnpm dev     # start the dev server
+pnpm test    # run tests (vitest)
+pnpm build   # production build
+```
+
+The server needs a MongoDB connection (`NUXT_MONGOOSE_URI`). Email notifications need SMTP settings (see [`.env.example`](./.env.example)). See `docker-compose.yml` for a production setup.

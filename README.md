@@ -31,12 +31,12 @@ It works like this:
 - **Target budget**: everyone gets gifts worth about the same amount, and the person responsible decides whether to go over
 - **Advanced budgeting**: optionally let everyone set individual (and flexible, or capped) budgets, then see on the **balance** page who owes money to whom
 - **Secret mode**: members only see who they buy for, not who buys for everyone else
-- **Email notifications** when the person you buy for edits their wishlist or someone asks you a question, plus a digest of new chat messages
+- **Email notifications** when the person you buy for edits their wishlist, when someone asks you a question or answers yours, plus a digest of new chat messages
 - Available in **English** and **German**
 
 ## Email notifications
 
-Members can enter their email address in a group to get notified when the person they buy gifts for edits their wishlist or someone asks them a question, plus a periodic digest of new chat messages. Configure SMTP via `NUXT_EMAIL_*` env vars (see [`.env.example`](./.env.example)); emails are disabled while `NUXT_EMAIL_SMTP_HOST` is empty.
+Members can enter their email address in a group to get notified when the person they buy gifts for edits their wishlist, when someone asks them a question or answers theirs, plus a periodic digest of new chat messages. Configure SMTP via `NUXT_EMAIL_*` env vars (see [`.env.example`](./.env.example)); emails are disabled while `NUXT_EMAIL_SMTP_HOST` is empty.
 
 ## Tech stack
 

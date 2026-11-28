@@ -16,11 +16,15 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody<PutAnswer>(event);
-  const answer = body.answer?.trim();
-  question.answer = answer || null;
+  const answer = body.answer?.trim() || null;
+  const answerChanged = answer !== question.answer;
+  question.answer = answer;
   await question.save();
 
   onGroupUpdate(group);
+  if (answer && answerChanged) {
+    sendAnswerEmail(group, question);
+  }
 
   return toClientGroup(group, member.id);
 })

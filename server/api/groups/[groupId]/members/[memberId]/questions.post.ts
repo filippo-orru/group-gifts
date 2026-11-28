@@ -23,11 +23,11 @@ export default defineEventHandler(async (event) => {
     question,
     answer: null,
     date: new Date(),
-    emailNotified: false,
   };
   await MongoQuestions.create(dbQuestion);
 
   onGroupUpdate(group);
+  sendQuestionEmail(group, dbQuestion);
 
   return toClientGroup(group, member.id);
 })

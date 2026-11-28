@@ -1,6 +1,7 @@
 import { Types, type Document } from 'mongoose';
 import type { DbEmailNotifications, DbGroup, DbGroupMember } from '~/server/models/groups.schema';
 import type { ChatChannelDigest, WishlistItemChange, WishlistUpdate } from './emailTemplates';
+import type { DbQuestion } from '~/server/models/questions.schema';
 
 const MESSAGES_PER_CHANNEL = 3;
 const MAX_MESSAGE_LENGTH = 200;
@@ -109,23 +110,6 @@ const getChatDigest = async (
   return { channels, coveredUntil };
 };
 
-/** Unanswered questions the recipient wasn't notified about yet. Empty while questions are still coming in. */
-const getPendingQuestions = async (group: GroupDocument, recipient: DbGroupMember, now: Date) => {
-  const questions = await MongoQuestions.find({
-    groupId: group.id,
-    memberId: recipient.id,
-    answer: null,
-    emailNotified: { $ne: true },
-  }).sort({ date: 1 }).exec();
-
-  const newestQuestion = questions[questions.length - 1];
-  if (!newestQuestion ||
-    now.getTime() - newestQuestion.date.getTime() < getEmailConfig().quietPeriodMinutes * 60_000) {
-    return [];
-  }
-  return questions;
-};
-
 const processGroup = async (group: GroupDocument, now: Date): Promise<number> => {
   const quietPeriodMs = getEmailConfig().quietPeriodMinutes * 60_000;
   const readyWishlistChanges = group.members.filter(m =>
@@ -145,19 +129,16 @@ const processGroup = async (group: GroupDocument, now: Date): Promise<number> =>
       .filter((u): u is WishlistUpdate => u !== null);
     const chatDigest = await getChatDigest(group, recipient, settings, now);
     const chatChannels = chatDigest?.channels ?? [];
-    const questions = await getPendingQuestions(group, recipient, now);
 
-    if (wishlistUpdates.length > 0 || chatChannels.length > 0 || questions.length > 0) {
+    if (wishlistUpdates.length > 0 || chatChannels.length > 0) {
       const email = renderNotificationEmail({
         locale: settings.locale,
         recipientName: recipient.name,
         groupName: group.name,
         groupUrl: appUrl(settings.locale, `/groups/${group.id}`),
-        wishlistUrl: appUrl(settings.locale, `/groups/${group.id}/wishlist`),
         unsubscribeUrl: unsubscribeUrl(settings.unsubscribeToken),
         wishlistUpdates,
         chatChannels,
-        questions: questions.map(q => truncate(q.question, MAX_MESSAGE_LENGTH)),
       });
 
       try {
@@ -172,13 +153,6 @@ const processGroup = async (group: GroupDocument, now: Date): Promise<number> =>
         wishlistChanges.forEach(m => failedWishlistMemberIds.add(m.id));
         continue;
       }
-    }
-
-    if (questions.length > 0) {
-      await MongoQuestions.updateMany(
-        { _id: { $in: questions.map(q => q._id) } },
-        { $set: { emailNotified: true } },
-      ).exec();
     }
 
     if (chatDigest) {
@@ -234,5 +208,60 @@ export const sendPendingEmailNotifications = async (now = new Date()): Promise<v
 
   if (sentCount > 0) {
     console.log(`Sent ${sentCount} notification email(s)`);
+  }
+};
+
+/** Emails the member a question was asked to, right away */
+export const sendQuestionEmail = async (group: GroupDocument, question: DbQuestion): Promise<void> => {
+  const recipient = group.members.find(m => m.id === question.memberId);
+  const settings = recipient?.emailNotifications;
+  if (!recipient || !settings || !isEmailConfigured()) {
+    return;
+  }
+
+  try {
+    await sendEmail({
+      to: settings.address,
+      unsubscribeUrl: unsubscribeUrl(settings.unsubscribeToken),
+      ...renderQuestionEmail({
+        locale: settings.locale,
+        recipientName: recipient.name,
+        groupName: group.name,
+        unsubscribeUrl: unsubscribeUrl(settings.unsubscribeToken),
+        question: question.question,
+        wishlistUrl: appUrl(settings.locale, `/groups/${group.id}/wishlist`),
+      }),
+    });
+  } catch (error) {
+    console.error(`Failed to send question email for member ${recipient.id} in group ${group.id}`, error);
+  }
+};
+
+/** Emails the member who asked a question that it was answered, right away */
+export const sendAnswerEmail = async (group: GroupDocument, question: DbQuestion): Promise<void> => {
+  const asker = group.members.find(m => m.id === question.askerId);
+  const answerer = group.members.find(m => m.id === question.memberId);
+  const settings = asker?.emailNotifications;
+  if (!asker || !answerer || !settings || !question.answer || !isEmailConfigured()) {
+    return;
+  }
+
+  try {
+    await sendEmail({
+      to: settings.address,
+      unsubscribeUrl: unsubscribeUrl(settings.unsubscribeToken),
+      ...renderAnswerEmail({
+        locale: settings.locale,
+        recipientName: asker.name,
+        groupName: group.name,
+        unsubscribeUrl: unsubscribeUrl(settings.unsubscribeToken),
+        question: question.question,
+        memberName: answerer.name,
+        answer: question.answer,
+        memberUrl: appUrl(settings.locale, `/groups/${group.id}/members/${answerer.id}/gifts`),
+      }),
+    });
+  } catch (error) {
+    console.error(`Failed to send answer email for member ${asker.id} in group ${group.id}`, error);
   }
 };

@@ -261,7 +261,7 @@ export default defineI18nConfig(() => ({
                 email: {
                     title: 'Get notified by email',
                     yourEmail: 'Your email',
-                    description: 'Receive an email when the person you buy gifts for changes their wishlist or someone asks you a question, and a summary of new chat messages every few hours.',
+                    description: 'Receive an email when the person you buy gifts for changes their wishlist or someone asks or answers your question, and a summary of new chat messages every few hours.',
                     placeholder: 'your@email.com',
                     enable: 'Enable',
                     save: 'Save',
@@ -532,7 +532,7 @@ export default defineI18nConfig(() => ({
                 email: {
                     title: 'Per E-Mail benachrichtigt werden',
                     yourEmail: 'Deine E-Mail-Adresse',
-                    description: 'Erhalte eine E-Mail, wenn die Person, für die du Geschenke kaufst, ihre Wunschliste ändert oder dir jemand eine Frage stellt, und alle paar Stunden eine Zusammenfassung neuer Chatnachrichten.',
+                    description: 'Erhalte eine E-Mail, wenn die Person, für die du Geschenke kaufst, ihre Wunschliste ändert oder jemand dir eine Frage stellt oder deine Frage beantwortet, und alle paar Stunden eine Zusammenfassung neuer Chatnachrichten.',
                     placeholder: 'deine@email.de',
                     enable: 'Aktivieren',
                     save: 'Speichern',

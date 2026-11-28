@@ -1,6 +1,7 @@
 import { H3Event } from 'h3';
 import type { DbGroup, DbGroupMember } from '../models/groups.schema';
 import type { Document, Types } from 'mongoose';
+import { drawAssignment } from '~/utils/assignment';
 
 export type GroupData =
   Promise<{ group: DbGroup & Document<Types.ObjectId>; member: DbGroupMember; }>;
@@ -32,4 +33,14 @@ export const getGroupDataByTokenAndGroupId = async (token: string, groupId: stri
   }
 
   return { group, member };
+}
+/** Randomly decides who is responsible for whom, respecting the group's exclusions */
+export const drawResponsibleMembers = (group: Pick<DbGroup, 'members' | 'exclusions' | 'previousPairings'>) => {
+  const result = drawAssignment(group.members.map((m) => m.id), group.exclusions, group.previousPairings);
+  if (result.state === 'impossible') {
+    throw createError({ statusCode: 400, statusMessage: 'Exclusions make an assignment impossible' });
+  }
+  for (const member of group.members) {
+    member.responsibleMemberId = result.responsibleByReceiverId.get(member.id)!;
+  }
 }

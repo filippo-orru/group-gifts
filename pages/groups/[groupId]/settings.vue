@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { Exclusion } from '~/utils/assignment';
+
 const router = useRouter();
 const groupId = router.currentRoute.value.params.groupId as string;
 
@@ -37,6 +39,24 @@ const saveAll = async () => {
     savingInProgress.value = false;
   }
 };
+
+const allMembers = computed(() =>
+  [group.value.me, ...group.value.members].map((m) => ({ key: m.id, name: m.name }))
+);
+const exclusions = ref<Exclusion[]>([...group.value.exclusions]);
+const exclusionsEditor = ref<{ isImpossible: boolean } | null>(null);
+
+type RedrawState = 'initial' | 'confirm' | 'loading' | 'done' | 'error';
+const redrawState = ref<RedrawState>('initial');
+const redraw = async () => {
+  redrawState.value = 'loading';
+  try {
+    await groupsStore.updateAssignment(groupId, { exclusions: exclusions.value });
+    redrawState.value = 'done';
+  } catch (e) {
+    redrawState.value = 'error';
+  }
+};
 </script>
 
 <template>
@@ -66,40 +86,39 @@ const saveAll = async () => {
           </label>
         </div>
 
-        <div class="form-control w-full">
-          <h1 class="text-lg mb-2">{{ $t('groupSettings.fixedBudget') }}</h1>
-          <p class="text-neutral mb-2">{{ $t('groupSettings.fixedBudgetDescription') }}</p>
-
-          <label class="mx-1">
-            <input type="checkbox" :checked="!!fixedBudget" @change="fixedBudget === null ? fixedBudget = 10 : fixedBudget = null" />
-            <span class="ml-2">{{ $t('groupSettings.fixedBudgetCheckbox') }}</span>
-          </label>
-
-          <label v-if="fixedBudget !== null" class="input input-bordered flex items-center gap-4 mb-3">
-            <input class="w-full" type="number" v-model="fixedBudget" :min="1" placeholder="10" />
-            <span>€</span>
-          </label>
-        </div>
-
-        <div class="form-control w-full" v-if="fixedBudget === null">
-          <h1 class="mb-2">{{ $t('groupSettings.hasMaxBudget') }}</h1>
-          <p class="text-neutral mb-2">{{ $t('groupSettings.maxBudgetDescription') }}</p>
-
-          <label class="mx-1">
-            <input type="checkbox" :checked="!!hasMaxBudget" @change="hasMaxBudget = !hasMaxBudget" />
-            <span class="ml-2">{{ $t('groupSettings.hasMaxBudget') }}</span>
-          </label>
-
-          <label v-if="hasMaxBudget" class="input input-bordered flex items-center gap-4 mb-3">
-            <input class="w-full" type="number" v-model="maxBudget" :min="1" placeholder="10" />
-            <span>€</span>
-          </label>
-        </div>
+        <BudgetSettings v-model:fixedBudget="fixedBudget" v-model:hasMaxBudget="hasMaxBudget"
+          v-model:maxBudget="maxBudget" />
 
         <button class="btn relative" :class="{ 'btn-primary': hasChanges }" @click="saveAll">
           <span :class="{ 'invisible': savingInProgress }">{{ $t('groupSettings.save') }}</span>
           <span v-if="savingInProgress" class="absolute loading loading-spinner"></span>
         </button>
+
+        <div class="divider my-0"></div>
+
+        <div class="form-control w-full">
+          <h1 class="text-lg mb-2">{{ $t('groupSettings.assignmentTitle') }}</h1>
+          <p class="text-neutral mb-2">{{ $t('groupSettings.assignmentDescription') }}</p>
+          <ExclusionsEditor ref="exclusionsEditor" v-model="exclusions" :members="allMembers" />
+        </div>
+
+        <div v-if="redrawState === 'confirm'" class="alert flex flex-col items-stretch gap-3 text-start">
+          <p>{{ $t('groupSettings.redrawConfirm') }}</p>
+          <div class="flex justify-end gap-2">
+            <button class="btn" @click="redrawState = 'initial'">{{ $t('groupSettings.cancel') }}</button>
+            <button class="btn btn-primary" @click="redraw">{{ $t('groupSettings.redrawConfirmButton') }}</button>
+          </div>
+        </div>
+        <button v-else class="btn relative" :disabled="exclusionsEditor?.isImpossible || redrawState === 'loading'"
+          @click="redrawState = 'confirm'">
+          <span class="flex items-center gap-2" :class="{ 'invisible': redrawState === 'loading' }">
+            <i class="las la-random text-xl"></i>
+            {{ $t('groupSettings.redraw') }}
+          </span>
+          <span v-if="redrawState === 'loading'" class="absolute loading loading-spinner"></span>
+        </button>
+        <p v-if="redrawState === 'done'" class="text-neutral text-center">{{ $t('groupSettings.redrawDone') }}</p>
+        <p v-if="redrawState === 'error'" class="text-error text-center">{{ $t('groupSettings.redrawError') }}</p>
 
         <div class="divider my-0"></div>
 

@@ -1,15 +1,40 @@
+import type { Exclusion } from './assignment';
+
 // MARK: - Api payloads
 
 export type CreateGroup = {
     name: string;
     date: number;
-    memberNames: string[];
+    /** The first member is the creator */
+    members: CreateGroupMember[];
+    /** Pairs of indices into [members] */
+    exclusions: [number, number][];
     maxBudget: number | null;
     secretMode: boolean;
     fixedBudget: number | null;
     /** Email of the creator, who is the first member */
     email: string;
     locale: string;
+    /** The group this one continues, e.g. last year's group */
+    previousGroupId: string | null;
+}
+
+export type CreateGroupMember = {
+    name: string;
+    /** Id of this member in the previous group */
+    previousId: string | null;
+}
+
+export type PutAssignment = {
+    exclusions: Exclusion[];
+}
+
+export type PostQuestion = {
+    question: string;
+}
+
+export type PutAnswer = {
+    answer: string;
 }
 
 export type UpdateGroup = {
@@ -62,6 +87,8 @@ export interface Group {
     me: GroupMemberMe;
     members: GroupMember[];
     inviteId: string;
+    exclusions: Exclusion[];
+    nextGroupId: string | null;
 }
 
 export interface GroupMemberMe {
@@ -69,6 +96,8 @@ export interface GroupMemberMe {
     name: string;
     email: string | null;
     wishlist: MemberWishlistItem[];
+    /** Questions others asked me */
+    questions: Question[];
 }
 
 export interface GroupMember {
@@ -81,6 +110,15 @@ export interface GroupMember {
     otherBudgetSum: number;
     responsibleMemberId: string;
     gifts: MemberGift[];
+    questions: Question[];
+}
+
+/** An anonymous question. Who asked is never revealed to anyone. */
+export interface Question {
+    id: string;
+    question: string;
+    answer: string | null;
+    date: number;
 }
 
 export interface MemberWishlistItem {

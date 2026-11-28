@@ -1,6 +1,7 @@
 import { defineMongooseModel } from '#nuxt/mongoose'
 import { Schema, Types } from 'mongoose';
 import type { Group, GroupBudgetForMe, GroupMember, OtherMemberWishlistItem } from '~/utils/types';
+import type { Exclusion, Pairing } from '~/utils/assignment';
 
 interface WishlistItem {
     id: string;
@@ -61,6 +62,11 @@ export interface DbGroup {
     createdDate: Date;
     members: DbGroupMember[];
     transactions: DbTransaction[];
+    exclusions: Exclusion[];
+    /** Pairings of the group this one continues. Avoided when drawing, if possible. Never sent to clients. */
+    previousPairings: Pairing[];
+    /** The group that continues this one, e.g. next year's group */
+    nextGroupId: string | null;
 }
 
 export interface DbTransaction {
@@ -114,6 +120,17 @@ const giftSchema = new Schema<GiftItem>({
     },
     price: {
         type: 'number',
+        required: true,
+    },
+}, { _id: false });
+
+const pairingSchema = new Schema<Pairing>({
+    giverId: {
+        type: 'string',
+        required: true,
+    },
+    receiverId: {
+        type: 'string',
         required: true,
     },
 }, { _id: false });
@@ -243,6 +260,19 @@ export const MongoGroups = defineMongooseModel<DbGroup>({
             type: [transactionSchema],
             default: [],
         },
+        exclusions: {
+            type: [[String]],
+            default: [],
+        },
+        previousPairings: {
+            type: [pairingSchema],
+            default: [],
+        },
+        nextGroupId: {
+            type: 'string',
+            required: false,
+            default: null,
+        },
     },
     options: {
 
@@ -256,6 +286,8 @@ export const MongoGroups = defineMongooseModel<DbGroup>({
 export const toClientGroup = async (group: DbGroup & { _id: Types.ObjectId }, memberIdMe: string): Promise<Group> => {
     const usersForGroup: DbUserInGroup[] = await MongoUserGroups.find({ groupId: group._id }).exec();
     const chatMessages: ChatMessage[] = (await MongoMessages.find({ groupId: group._id }).exec()).map(m => toClientMessage(m));
+    const questions = await MongoQuestions.find({ groupId: group._id.toHexString() }).sort({ date: 1 }).exec();
+    const questionsFor = (memberId: string) => questions.filter((q) => q.memberId === memberId);
 
     const me = group.members.find((m) => m.id === memberIdMe);
     if (!me) {
@@ -271,6 +303,12 @@ export const toClientGroup = async (group: DbGroup & { _id: Types.ObjectId }, me
             id: item.id,
             name: item.name,
         })),
+        questions: questionsFor(me.id).map((q) => ({
+            id: q._id.toHexString(),
+            question: q.question,
+            answer: q.answer,
+            date: q.date.getTime(),
+        })),
     };
     const clientGroup: Group = {
         id: group._id.toHexString(),
@@ -280,6 +318,8 @@ export const toClientGroup = async (group: DbGroup & { _id: Types.ObjectId }, me
         maxBudget: group.maxBudget,
         secretMode: group.secretMode,
         date: group.date.getTime(),
+        exclusions: group.exclusions ?? [],
+        nextGroupId: group.nextGroupId ?? null,
         me: groupMemberMe,
         members: group.members
             .filter((member) => member.id !== memberIdMe)
@@ -318,6 +358,12 @@ export const toClientGroup = async (group: DbGroup & { _id: Types.ObjectId }, me
                         date: gift.date.getTime(),
                         buyerId: gift.buyerId,
                         price: gift.price,
+                    })),
+                    questions: questionsFor(member.id).map((q) => ({
+                        id: q._id.toHexString(),
+                        question: q.question,
+                        answer: q.answer,
+                        date: q.date.getTime(),
                     })),
                 };
             }),

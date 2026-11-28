@@ -25,10 +25,12 @@ It works like this:
 - **No accounts**: share one invite link, and each friend just picks who they are
 - **Secret chats**: every member has a group chat they can't see, so the others can plan surprises
 - **Bought markers**: others can tick off wishes as bought, without the wisher ever seeing it
-- **Flexible budgets**: set your budget per person, and mark it as flexible if you're willing to chip in more when the group overspends
-- **Max or fixed budget**: optionally cap individual budgets, or give everyone the same budget
+- **Anonymous questions**: not sure about a wish? Ask the wisher anonymously, nobody can see who asked
+- **Random assignment with exclusions**: everyone is randomly assigned one person, and couples (or anyone else) can be kept from drawing each other
+- **Next year**: continue a group for next year with the same members and settings. Everyone is added automatically, and nobody gets the same person again if possible
+- **Target budget**: everyone gets gifts worth about the same amount, and the person responsible decides whether to go over
+- **Advanced budgeting**: optionally let everyone set individual (and flexible, or capped) budgets, then see on the **balance** page who owes money to whom
 - **Secret mode**: members only see who they buy for, not who buys for everyone else
-- **Balance**: after Christmas, see exactly who owes money to whom, and mark payments as done
 - **Email notifications** when the person you buy for edits their wishlist, plus a digest of new chat messages
 - Available in **English** and **German**
 

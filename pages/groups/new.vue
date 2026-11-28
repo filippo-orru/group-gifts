@@ -1,25 +1,50 @@
 <script setup lang="ts">
 import type { CreateGroup } from '~/utils/types';
+import type { Exclusion } from '~/utils/assignment';
 import { vFocus } from '~/utils/frontend';
+import { generateId } from '~/utils/utils';
 
 const localePath = useLocalePath();
 const router = useRouter();
 const { locale } = useI18n();
+const route = useRoute();
 
 const groupsStore = useGroupsStore();
 
 const minimumMembers = 3;
 
+/** When continuing a group, e.g. for next year, its members and settings are copied */
+const previousGroupId = typeof route.query.from === 'string' ? route.query.from : null;
+const previousGroup = previousGroupId ? (await groupsStore.maybeGetGroup(previousGroupId)).value ?? null : null;
+
+const nextYearsName = (name: string) => name.replace(/\b(20\d\d)\b/, (year) => `${Number(year) + 1}`);
+const toDateInput = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const nextYearsDate = (timestamp: number) => {
+  const date = new Date(timestamp);
+  date.setFullYear(date.getFullYear() + 1);
+  return toDateInput(date);
+};
+
+type MemberRow = { key: string; name: string; previousId: string | null; focus: boolean };
+const newMemberRow = (): MemberRow => ({ key: generateId(), name: '', previousId: null, focus: false });
+
 // Fields
-const groupName = ref('');
-const email = ref('');
-const hasMaxBudget: Ref<boolean> = ref(false);
-const maxBudget: Ref<number> = ref(10);
-const secretMode = ref(false);
+const groupName = ref(previousGroup ? nextYearsName(previousGroup.name) : '');
+const email = ref(previousGroup?.me.email ?? '');
+const hasMaxBudget: Ref<boolean> = ref(previousGroup?.maxBudget != null);
+const maxBudget: Ref<number> = ref(previousGroup?.maxBudget ?? 10);
+const secretMode = ref(previousGroup?.secretMode ?? false);
 // Default date: this christmas
-const date = ref(new Date(new Date().getFullYear(), 11, 28).toISOString().split('T')[0]);
-const fixedBudget: Ref<number | null> = ref(null);
-const memberNames = ref(Array.from({ length: minimumMembers }, () => ({ name: '', focus: false })));
+const date = ref(previousGroup
+  ? nextYearsDate(previousGroup.date)
+  : toDateInput(new Date(new Date().getFullYear(), 11, 28)));
+const fixedBudget: Ref<number | null> = ref(previousGroup ? previousGroup.fixedBudget : 20);
+const memberNames = ref<MemberRow[]>(previousGroup
+  ? [previousGroup.me, ...previousGroup.members].map((m) => ({ key: m.id, name: m.name, previousId: m.id, focus: false }))
+  : Array.from({ length: minimumMembers }, newMemberRow));
+const exclusions = ref<Exclusion[]>(previousGroup ? [...previousGroup.exclusions] : []);
+const exclusionsEditor = ref<{ isImpossible: boolean } | null>(null);
 
 const addMember = (index: number) => {
     if (memberNames.value[index].name === "") {
@@ -27,7 +52,7 @@ const addMember = (index: number) => {
     } else if (index < memberNames.value.length - 1) {
         focusMemberName(index + 1);
     } else {
-        memberNames.value.splice(index + 1, 0, { name: '', focus: false });
+        memberNames.value.splice(index + 1, 0, newMemberRow());
         focusMemberName(index + 1);
     }
 };
@@ -51,20 +76,28 @@ const removeMember = (index: number) => {
 
 const submit = async (event: SubmitEvent) => {
     event.preventDefault();
+    if (exclusionsEditor.value?.isImpossible) {
+        return;
+    }
 
     submitState.value = { state: "loading" };
 
 
     try {
+        const indexByKey = new Map(memberNames.value.map((m, index) => [m.key, index]));
         const createGroupBody: CreateGroup = {
             name: groupName.value,
             date: new Date(date.value).getTime(),
-            memberNames: memberNames.value.map(m => m.name),
+            members: memberNames.value.map(m => ({ name: m.name, previousId: m.previousId })),
+            exclusions: exclusions.value
+                .filter((pair) => pair.every((key) => indexByKey.has(key)))
+                .map(([a, b]) => [indexByKey.get(a)!, indexByKey.get(b)!]),
             maxBudget: hasMaxBudget.value ? maxBudget.value : null,
             secretMode: secretMode.value,
             fixedBudget: fixedBudget.value,
             email: email.value,
             locale: locale.value,
+            previousGroupId: previousGroup?.id ?? null,
         };
         const group = await groupsStore.createGroup(createGroupBody);
 
@@ -104,6 +137,12 @@ const onMemberInputKeydown = (event: KeyboardEvent, index: number) => {
     <form @submit="submit">
         <GenericPanel class="mb-4">
             <div class="flex flex-col gap-6">
+                <div v-if="previousGroup" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-base-200">
+                    <i class="las la-redo-alt text-xl"></i>
+                    <i18n-t keypath="newGroup.previousGroupInfo" tag="span">
+                        <b>{{ previousGroup.name }}</b>
+                    </i18n-t>
+                </div>
                 <label class="form-control w-full">
                     <div class="label">{{ $t('newGroup.groupName') }}</div>
                     <input class="input input-bordered" v-model="groupName" required
@@ -121,7 +160,7 @@ const onMemberInputKeydown = (event: KeyboardEvent, index: number) => {
                 </label>
 
                 <div class="form-control w-full">
-                    <h1 class="mb-2">{{ $t('groupSettings.secretMode') }}</h1>
+                    <h1 class="text-lg mb-2">{{ $t('groupSettings.secretMode') }}</h1>
                     <p class="text-neutral mb-2">{{ $t('groupSettings.secretModeDescription') }}</p>
 
                     <button class="btn" :class="{ 'btn-primary': secretMode }" type="button" @click="secretMode = !secretMode">
@@ -130,42 +169,15 @@ const onMemberInputKeydown = (event: KeyboardEvent, index: number) => {
                     </button>
                 </div>
 
-                <div class="form-control w-full">
-                    <h1 class="mb-2">{{ $t('groupSettings.fixedBudget') }}</h1>
-                    <p class="text-neutral mb-2">{{ $t('groupSettings.fixedBudgetDescription') }}</p>
-
-                    <button class="btn mb-2" :class="{ 'btn-primary': fixedBudget !== null }" type="button" @click="fixedBudget = fixedBudget !== null ? null : 10">
-                        <i class="las" :class="{ 'la-check': fixedBudget !== null, 'la-times': fixedBudget === null }"></i>
-                        <span>{{ $t('groupSettings.fixedBudget') }}</span>
-                    </button>
-
-                    <label v-if="fixedBudget !== null" class="input input-bordered flex items-center gap-4 mb-3">
-                        <input class="w-full" type="number" v-model="fixedBudget" :min="1" placeholder="10" />
-                        <span >€</span>
-                    </label>
-                </div>
-
-                <div class="form-control w-full" v-if="fixedBudget === null">
-                    <h1 class="mb-2">{{ $t('groupSettings.hasMaxBudget') }}</h1>
-                    <p class="text-neutral mb-2">{{ $t('groupSettings.maxBudgetDescription') }}</p>
-
-                    <button class="btn mb-2" :class="{ 'btn-primary': hasMaxBudget }" type="button" @click="hasMaxBudget = !hasMaxBudget">
-                        <i class="las" :class="{ 'la-check': hasMaxBudget, 'la-times': !hasMaxBudget }"></i>
-                        <span>{{ $t('groupSettings.hasMaxBudget') }}</span>
-                    </button>
-
-                    <label v-if="hasMaxBudget" class="input input-bordered flex items-center gap-4 mb-3">
-                        <input class="w-full" type="number" v-model="maxBudget" :min="1" placeholder="10" />
-                        <span >€</span>
-                    </label>
-                </div>
+                <BudgetSettings v-model:fixedBudget="fixedBudget" v-model:hasMaxBudget="hasMaxBudget"
+                    v-model:maxBudget="maxBudget" />
 
                 <div>
                     <div class="label">{{ $t('newGroup.members') }}</div>
                     <p class="label pt-0 text-neutral">{{ $t('newGroup.minimumMembers', { count: minimumMembers }) }}
                     </p>
                     <div class="flex flex-col gap-4">
-                        <div class="flex gap-2" v-for="(member, index) in memberNames" :key="index">
+                        <div class="flex gap-2" v-for="(member, index) in memberNames" :key="member.key">
                             <label class="input input-bordered flex items-center gap-2 grow group" v-focus="member.focus"
                                 aria-autocomplete="none">
                                 <input class="grow peer" :placeholder="index == 0 ? $t('general.you') : $t('general.name')"
@@ -186,6 +198,12 @@ const onMemberInputKeydown = (event: KeyboardEvent, index: number) => {
                                 @focus="addMember(memberNames.length - 1)" />
                         </label>
                     </div>
+                </div>
+
+                <div class="form-control w-full">
+                    <h1 class="text-lg mb-2">{{ $t('newGroup.exclusionsTitle') }}</h1>
+                    <p class="text-neutral mb-2">{{ $t('newGroup.exclusionsDescription') }}</p>
+                    <ExclusionsEditor ref="exclusionsEditor" v-model="exclusions" :members="memberNames" />
                 </div>
             </div>
         </GenericPanel>

@@ -1,4 +1,4 @@
-import { type Group, type GroupBudgetForMe, type MyBudgetTransaction, type PutMyEmail, type PutTransaction, type UpdateGroup } from "~/utils/types";
+import { type Group, type GroupBudgetForMe, type MyBudgetTransaction, type PostQuestion, type PutAnswer, type PutAssignment, type PutMyEmail, type PutTransaction, type UpdateGroup } from "~/utils/types";
 
 export const useGroupsStore = defineStore({
   id: 'groupStore',
@@ -7,12 +7,19 @@ export const useGroupsStore = defineStore({
     budgeting: {} as { [groupId: string]: GroupBudgetForMe },
   }),
   actions: {
-    async maybeGetGroup(id: string | string[]): Promise<ComputedRef<Group | undefined>> {
+    async loadGroup(id: string | string[]) {
       await this.getGroups();
+      if (!this.groups.some((g) => g.id === id)) {
+        // E.g. a group someone else created for me since the groups were loaded
+        await this.getGroups({ force: true });
+      }
+    },
+    async maybeGetGroup(id: string | string[]): Promise<ComputedRef<Group | undefined>> {
+      await this.loadGroup(id);
       return computed(() => this.groups.find((g) => g.id === id));
     },
     async getGroup(id: string | string[]): Promise<ComputedRef<Group>> {
-      await this.getGroups();
+      await this.loadGroup(id);
       return computed(() => this.groups.find((g) => g.id === id)!);
     },
     async getBudgeting(groupId: string): Promise<GroupBudgetForMe> {
@@ -53,7 +60,11 @@ export const useGroupsStore = defineStore({
     },
     async onGroupUpdate(group: Group) {
       const index = this.groups.findIndex((g) => g.id === group.id);
-      this.groups[index] = group;
+      if (index === -1) {
+        this.groups.push(group);
+      } else {
+        this.groups[index] = group;
+      }
     },
     async deleteGroup(id: string): Promise<void> {
       await $fetch(`/api/groups/${id}`, {
@@ -87,6 +98,27 @@ export const useGroupsStore = defineStore({
       });
       const index = this.groups.findIndex((g) => g.id === groupId);
       this.groups[index] = group;
+    },
+    async updateAssignment(groupId: string, body: PutAssignment) {
+      const group = await $fetch<Group>(`/api/groups/${groupId}/assignment`, {
+        method: 'PUT',
+        body: body,
+      });
+      this.onGroupUpdate(group);
+    },
+    async askQuestion(groupId: string, memberId: string, body: PostQuestion) {
+      const group = await $fetch<Group>(`/api/groups/${groupId}/members/${memberId}/questions`, {
+        method: 'POST',
+        body: body,
+      });
+      this.onGroupUpdate(group);
+    },
+    async answerQuestion(groupId: string, questionId: string, body: PutAnswer) {
+      const group = await $fetch<Group>(`/api/groups/${groupId}/members/me/questions/${questionId}`, {
+        method: 'PUT',
+        body: body,
+      });
+      this.onGroupUpdate(group);
     },
     async updateBudgetForAll(groupId: string, body: PutBudget) {
       const group = await $fetch<Group>(`/api/groups/${groupId}/budget`, {

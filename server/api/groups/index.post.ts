@@ -1,6 +1,8 @@
 import { readBody } from 'h3';
+import { onGroupUpdate } from '~/server/api/chat/connect';
 import type { DbGroup, DbGroupMember } from '~/server/models/groups.schema';
 import type { DbUserInGroup } from '~/server/models/userGroups.schema';
+import type { Exclusion, Pairing } from '~/utils/assignment';
 import { generateId } from '~/utils/utils';
 import type { CreateGroup } from '~/utils/types';
 
@@ -11,27 +13,48 @@ export default defineEventHandler(async (event) => {
 
   const body: CreateGroup = await readBody(event);
 
-  if (!body.name || !body.memberNames || !body.date || body.memberNames.length < 2 ||
-    body.memberNames.some((name) => !name)) {
+  if (!body.name || !body.members || !body.date || body.members.length < 2 ||
+    body.members.some((member) => !member.name) ||
+    body.exclusions.some((pair) => pair.some((index) => !body.members[index]))) {
     // TODO use library like zod
-    throw new Error("Invalid request");
+    throw createError({ statusCode: 400, statusMessage: 'Invalid request' });
   }
 
-  const members = body.memberNames.map((name): DbGroupMember => ({
-    id: generateId(),
-    name,
-    wishlist: [],
-    gifts: [],
-    budget: [],
-    responsibleMemberId: '',
-    emailNotifications: null,
-    pendingWishlistChange: null,
-  }));
-  members.forEach((member, index) => {
-    member.responsibleMemberId = members[(index + 1) % members.length].id;
+  const previousGroup = body.previousGroupId
+    ? (await getGroupDataByTokenAndGroupId(token, body.previousGroupId)).group
+    : null;
+
+  const keptIds = new Set<string>();
+  const members = body.members.map((member): DbGroupMember => {
+    // Keeping the id of a previous member lets us avoid their previous pairings and auto-join them
+    const keepId = !!member.previousId && !keptIds.has(member.previousId) &&
+      (previousGroup?.members.some((m) => m.id === member.previousId) ?? false);
+    if (keepId) keptIds.add(member.previousId!);
+    return {
+      id: keepId ? member.previousId! : generateId(),
+      name: member.name,
+      wishlist: [],
+      gifts: [],
+      budget: [],
+      responsibleMemberId: '',
+      emailNotifications: null,
+      pendingWishlistChange: null,
+    };
   });
   // The creator is the first member
   setEmailNotifications(members[0], body.email, body.locale);
+  for (const member of members.slice(1)) {
+    const previousEmail = previousGroup?.members.find((m) => m.id === member.id)?.emailNotifications;
+    if (previousEmail) {
+      setEmailNotifications(member, previousEmail.address, previousEmail.locale);
+    }
+  }
+
+  const exclusions = body.exclusions.map(([a, b]): Exclusion => [members[a].id, members[b].id]);
+  const previousPairings = (previousGroup?.members ?? []).map((m): Pairing => ({
+    giverId: m.responsibleMemberId,
+    receiverId: m.id,
+  }));
 
   const group: DbGroup = {
     name: body.name!,
@@ -43,17 +66,33 @@ export default defineEventHandler(async (event) => {
     date: new Date(body.date),
     createdDate: new Date(),
     transactions: [],
+    exclusions,
+    previousPairings,
+    nextGroupId: null,
   };
+  drawResponsibleMembers(group);
 
   const dbGroup = await MongoGroups.create(group);
 
-  const userGroupAssociation: DbUserInGroup = {
-    token: token,
-    groupId: dbGroup._id,
-    memberId: group.members[0].id,
-  };
+  const userGroupAssociations: DbUserInGroup[] = [];
+  if (previousGroup) {
+    const previousUsers = await MongoUserGroups.find({ groupId: previousGroup._id }).exec();
+    userGroupAssociations.push(...previousUsers
+      .filter((u) => members.some((m) => m.id === u.memberId))
+      .map((u): DbUserInGroup => ({ token: u.token, groupId: dbGroup._id, memberId: u.memberId })));
 
-  await MongoUserGroups.create(userGroupAssociation);
+    previousGroup.nextGroupId = dbGroup._id.toHexString();
+    await previousGroup.save();
+  }
+  if (!userGroupAssociations.some((u) => u.token === token)) {
+    userGroupAssociations.push({ token, groupId: dbGroup._id, memberId: members[0].id });
+  }
 
-  return toClientGroup(dbGroup, group.members[0].id);
+  await MongoUserGroups.insertMany(userGroupAssociations);
+  if (previousGroup) {
+    onGroupUpdate(previousGroup);
+  }
+
+  const myMemberId = userGroupAssociations.find((u) => u.token === token)!.memberId;
+  return toClientGroup(dbGroup, myMemberId);
 })

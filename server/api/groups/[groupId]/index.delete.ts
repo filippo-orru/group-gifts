@@ -6,6 +6,8 @@ export default defineEventHandler(async (event) => {
 
     await MongoMessages.deleteMany({ groupId: group._id }).exec();
 
+    await MongoQuestions.deleteMany({ groupId: group._id.toHexString() }).exec();
+
     await MongoUserGroups.deleteMany({ groupId: group._id }).exec();
 
     (group.deleteOne() as Query<any, any>).exec();

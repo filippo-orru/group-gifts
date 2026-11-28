@@ -37,6 +37,8 @@ const responsibleName: ComputedRef<string | null> = computed(() => group.value.s
 
         <WishlistOfMember :group="group" :member="member" />
 
+        <QuestionsAboutMember :group="group" :member="member" />
+
         <hr class="border-neutral/30" />
 
         <GiftsForMember :group="group" :member="member" />

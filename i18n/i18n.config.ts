@@ -39,6 +39,31 @@ export default defineI18nConfig(() => ({
                 error: 'Error creating group. Please try again.',
                 createGroup: 'Create Group',
                 creatingGroup: 'Creating Group...',
+                exclusionsTitle: 'Who shouldn\'t draw whom?',
+                exclusionsDescription: 'Everyone is randomly assigned one person to buy gifts for. ' +
+                    'Add pairs who should never be assigned to each other, for example couples.',
+                previousGroupInfo: 'Continuing {0}. Everyone who joined it is added automatically, ' +
+                    'and nobody gets the same person as last time, if possible.',
+            },
+            exclusions: {
+                pair: '{0} and {1} don\'t draw each other',
+                select: 'Select',
+                add: 'Add',
+                remove: 'Remove',
+                impossible: 'With these exclusions there is no way to assign everyone. Please remove some.',
+            },
+            questions: {
+                title: 'Questions for {0}',
+                description: 'Not sure about a wish? Ask {0} anonymously.',
+                placeholder: 'What size do you wear?',
+                ask: 'Ask anonymously',
+                anonymousInfo: 'Your question is anonymous. Nobody, not even {0}, can see who asked it.',
+                notAnsweredYet: '{0} hasn\'t answered yet',
+                error: 'Something went wrong. Please try again.',
+                myTitle: 'Questions from your friends',
+                myDescription: 'Your friends asked you these questions anonymously. Everyone else in the group can see your answers.',
+                answerPlaceholder: 'Your answer',
+                answer: 'Answer',
             },
             invite: {
                 title: 'Invite your friends!',
@@ -69,6 +94,8 @@ export default defineI18nConfig(() => ({
                     settings: 'Group Settings',
                     delete: 'Delete Group',
                     changeMember: 'Change Member',
+                    planNextGroup: 'Plan next year',
+                    goToNextGroup: 'Go to next year\'s group',
                 },
                 tabs: {
                     home: 'Home',
@@ -79,6 +106,9 @@ export default defineI18nConfig(() => ({
                 youAreResponsible: 'You are responsible',
                 giftFor: 'Gift for {0}',
                 giftForYou: 'Gift for you ({0})',
+                unansweredQuestions: '{n} unanswered question|{n} unanswered questions',
+                over: 'Hope you had a lovely time! Do it again next year?',
+                overNextGroupExists: 'Next year\'s group {0} is ready',
             },
             groupSettings: {
                 title: 'Group Settings',
@@ -91,9 +121,24 @@ export default defineI18nConfig(() => ({
                 secretMode: 'Secret Mode',
                 secretModeDescription: 'If enabled, members can only see who they are responsible for, but not who is responsible for other members.',
                 secretModeCheckbox: 'Enable Secret Mode',
-                fixedBudget: 'Fixed Budget',
-                fixedBudgetDescription: 'If enabled, each member has the same budget. Members will not be able to set individual budgets.',
-                fixedBudgetCheckbox: 'Enable Fixed Budget',
+                budget: 'Budget',
+                targetBudget: 'Target budget per person',
+                targetBudgetDescription: 'Everyone gets gifts worth about this much. ' +
+                    'The person responsible for someone decides whether to go over.',
+                advancedBudgeting: 'Advanced budgeting',
+                individualBudgetsDescription: 'Each person sets their own budget for every other member. ' +
+                    'After the gift date, the balance page shows who owes money to whom.',
+                individualBudgetsCheckbox: 'Let everyone set individual budgets',
+                assignmentTitle: 'Who buys for whom',
+                assignmentDescription: 'Everyone is randomly assigned one person to buy gifts for. ' +
+                    'Add pairs who should never be assigned to each other, then redraw.',
+                redraw: 'Save exclusions & redraw',
+                redrawConfirm: 'This randomly picks a new person for everyone to buy gifts for. ' +
+                    'Wishlists, gifts and chats are kept.',
+                redrawConfirmButton: 'Redraw',
+                cancel: 'Cancel',
+                redrawDone: 'Done! Everyone has a new person to buy gifts for.',
+                redrawError: 'Could not redraw. Please try again.',
             },
             join: {
                 error: 'Something went wrong. Please open the invite link again, or ask the person who invited you to send you a new invite link.',
@@ -265,6 +310,31 @@ export default defineI18nConfig(() => ({
                 error: 'Fehler beim Erstellen der Gruppe. Bitte versuche es noch einmal.',
                 createGroup: 'Gruppe erstellen',
                 creatingGroup: 'Gruppe wird erstellt...',
+                exclusionsTitle: 'Wer soll wen nicht ziehen?',
+                exclusionsDescription: 'Jede*r bekommt zufällig eine Person zugelost, für die er/sie Geschenke kauft. ' +
+                    'Füge Paare hinzu, die sich nie gegenseitig ziehen sollen, zum Beispiel Partner*innen.',
+                previousGroupInfo: 'Fortsetzung von {0}. Alle, die dort beigetreten sind, werden automatisch hinzugefügt, ' +
+                    'und niemand bekommt dieselbe Person wie letztes Mal, falls möglich.',
+            },
+            exclusions: {
+                pair: '{0} und {1} ziehen sich nicht gegenseitig',
+                select: 'Auswählen',
+                add: 'Hinzufügen',
+                remove: 'Entfernen',
+                impossible: 'Mit diesen Ausschlüssen kann nicht allen eine Person zugelost werden. Bitte entferne welche.',
+            },
+            questions: {
+                title: 'Fragen an {0}',
+                description: 'Unsicher bei einem Wunsch? Frag {0} anonym.',
+                placeholder: 'Welche Größe trägst du?',
+                ask: 'Anonym fragen',
+                anonymousInfo: 'Deine Frage ist anonym. Niemand, nicht einmal {0}, kann sehen, wer sie gestellt hat.',
+                notAnsweredYet: '{0} hat noch nicht geantwortet',
+                error: 'Etwas ist schief gelaufen. Bitte versuche es noch einmal.',
+                myTitle: 'Fragen von deinen Freunden',
+                myDescription: 'Deine Freunde haben dir diese Fragen anonym gestellt. Alle anderen in der Gruppe sehen deine Antworten.',
+                answerPlaceholder: 'Deine Antwort',
+                answer: 'Antworten',
             },
             invite: {
                 title: 'Lade die Teilnehmer ein!',
@@ -295,6 +365,8 @@ export default defineI18nConfig(() => ({
                     settings: 'Gruppeneinstellungen',
                     delete: 'Gruppe löschen',
                     changeMember: 'Teilnehmer ändern',
+                    planNextGroup: 'Nächstes Jahr planen',
+                    goToNextGroup: 'Zur Gruppe vom nächsten Jahr',
                 },
                 tabs: {
                     home: 'Übersicht',
@@ -305,6 +377,9 @@ export default defineI18nConfig(() => ({
                 youAreResponsible: 'Du bist verantwortlich',
                 giftFor: 'Geschenk für {0}',
                 giftForYou: 'Geschenk für dich ({0})',
+                unansweredQuestions: '{n} unbeantwortete Frage|{n} unbeantwortete Fragen',
+                over: 'Hoffentlich hattet ihr eine schöne Zeit! Nächstes Jahr wieder?',
+                overNextGroupExists: 'Die Gruppe {0} für nächstes Jahr ist bereit',
             },
             groupSettings: {
                 title: 'Gruppeneinstellungen',
@@ -317,9 +392,24 @@ export default defineI18nConfig(() => ({
                 secretMode: 'Geheimer Modus',
                 secretModeDescription: 'Wenn der geheime Modus aktiviert ist, können Mitglieder nur sehen, für wen sie verantwortlich sind, aber nicht, wer für andere Mitglieder verantwortlich ist.',
                 secretModeCheckbox: 'Geheimen Modus aktivieren',
-                fixedBudget: 'Fixes Budget',
-                fixedBudgetDescription: 'Wenn diese Option aktiviert ist, haben alle Mitglieder dasselbe Budget. Mitglieder können keine individuellen Budgets festlegen.',
-                fixedBudgetCheckbox: 'Fixes Budget aktivieren',
+                budget: 'Budget',
+                targetBudget: 'Zielbudget pro Person',
+                targetBudgetDescription: 'Jede*r bekommt Geschenke ungefähr in diesem Wert. ' +
+                    'Die verantwortliche Person entscheidet, ob sie mehr ausgibt.',
+                advancedBudgeting: 'Erweiterte Budgetplanung',
+                individualBudgetsDescription: 'Jede*r legt ein eigenes Budget für jedes andere Mitglied fest. ' +
+                    'Nach dem Geschenkedatum zeigt die Bilanz, wer wem Geld schuldet.',
+                individualBudgetsCheckbox: 'Individuelle Budgets erlauben',
+                assignmentTitle: 'Wer kauft für wen',
+                assignmentDescription: 'Jede*r bekommt zufällig eine Person zugelost, für die er/sie Geschenke kauft. ' +
+                    'Füge Paare hinzu, die sich nie gegenseitig ziehen sollen, und lose dann neu.',
+                redraw: 'Ausschlüsse speichern & neu losen',
+                redrawConfirm: 'Dadurch bekommt jede*r zufällig eine neue Person zugelost. ' +
+                    'Wunschlisten, Geschenke und Chats bleiben erhalten.',
+                redrawConfirmButton: 'Neu losen',
+                cancel: 'Abbrechen',
+                redrawDone: 'Fertig! Alle haben eine neue Person zugelost bekommen.',
+                redrawError: 'Neu losen hat nicht funktioniert. Bitte versuche es noch einmal.',
             },
             join: {
                 error: 'Etwas ist schief gelaufen. Bitte öffne den Einladungslink erneut, oder bitte die Person, die dich eingeladen hat, dir einen neuen Link zu senden.',

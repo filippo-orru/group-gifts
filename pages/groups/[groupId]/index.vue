@@ -79,6 +79,20 @@ const hideInviteDialog = () => {
 };
 
 const notJoinedMembers = computed(() => group.value.members.filter(m => !m.joined));
+
+const unansweredQuestions = computed(() => group.value.me.questions.filter(q => !q.answer).length);
+
+const nextGroup = computed(() =>
+  group.value.nextGroupId ? groupsStore.groups.find(g => g.id === group.value.nextGroupId) ?? null : null
+);
+const nextGroupHref = computed(() =>
+  nextGroup.value ? `/groups/${nextGroup.value.id}` : `/groups/new?from=${groupId}`
+);
+const isOver = computed(() => {
+  const endOfGiftDay = new Date(group.value.date);
+  endOfGiftDay.setHours(23, 59, 59);
+  return Date.now() > endOfGiftDay.getTime();
+});
 </script>
 
 <template>
@@ -101,6 +115,12 @@ const notJoinedMembers = computed(() => group.value.members.filter(m => !m.joine
         </NuxtLinkLocale>
       </li>
       <li>
+        <NuxtLinkLocale :to="nextGroupHref">
+          <i class="las la-redo-alt text-xl"></i>
+          {{ nextGroup ? $t('groupHome.actions.goToNextGroup') : $t('groupHome.actions.planNextGroup') }}
+        </NuxtLinkLocale>
+      </li>
+      <li>
         <NuxtLinkLocale :to="`/invite/${group.inviteId}?changeMember=1`">
           <i class="las la-user-times text-xl"></i>
           {{ $t('groupHome.actions.changeMember') }}
@@ -119,6 +139,13 @@ const notJoinedMembers = computed(() => group.value.members.filter(m => !m.joine
 
       <EmailNotifications :group-id="groupId" mode="prompt" />
 
+      <NuxtLinkLocale v-if="isOver" :to="nextGroupHref"
+        class="flex items-center gap-3 mb-3 px-3 py-2 rounded-lg bg-accent/30 hover:bg-accent/50">
+        <i class="las la-holly-berry text-2xl"></i>
+        <span class="grow">{{ nextGroup ? $t('groupHome.overNextGroupExists', [nextGroup.name]) : $t('groupHome.over') }}</span>
+        <i class="las la-arrow-right text-xl"></i>
+      </NuxtLinkLocale>
+
       <!-- todo all-chat -->
       
       <NuxtLinkLocale :to="`${baseHref}/wishlist`" class="rounded-lg hover:bg-base-200">
@@ -135,6 +162,10 @@ const notJoinedMembers = computed(() => group.value.members.filter(m => !m.joine
                   <b>{{ group.me.name }}</b>
                 </i18n-t>
               </span>
+            </div>
+            <div v-if="unansweredQuestions > 0" class="flex items-center gap-1 text-sm text-primary font-bold">
+              <i class="las la-question-circle text-lg"></i>
+              {{ $t('groupHome.unansweredQuestions', unansweredQuestions) }}
             </div>
           </div>
         </div>

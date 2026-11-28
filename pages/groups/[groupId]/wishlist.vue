@@ -93,6 +93,8 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
           </Transition>
         </div>
       </div>
+
+      <MyQuestions :group="group" />
     </GenericPanel>
   </GroupHome>
 </template>

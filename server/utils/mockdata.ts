@@ -105,6 +105,7 @@ function getMockGroups(): Group[] {
             me: {
                 id: me.id,
                 name: me.name,
+                email: null,
                 wishlist: randomPickDistinct(giftNames, 5).map((gift, i) => ({
                     id: i.toString(),
                     name: gift,

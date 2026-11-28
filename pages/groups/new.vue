@@ -4,6 +4,7 @@ import { vFocus } from '~/utils/frontend';
 
 const localePath = useLocalePath();
 const router = useRouter();
+const { locale } = useI18n();
 
 const groupsStore = useGroupsStore();
 
@@ -11,6 +12,7 @@ const minimumMembers = 3;
 
 // Fields
 const groupName = ref('');
+const email = ref('');
 const hasMaxBudget: Ref<boolean> = ref(false);
 const maxBudget: Ref<number> = ref(10);
 const secretMode = ref(false);
@@ -61,6 +63,8 @@ const submit = async (event: SubmitEvent) => {
             maxBudget: hasMaxBudget.value ? maxBudget.value : null,
             secretMode: secretMode.value,
             fixedBudget: fixedBudget.value,
+            email: email.value,
+            locale: locale.value,
         };
         const group = await groupsStore.createGroup(createGroupBody);
 
@@ -108,6 +112,12 @@ const onMemberInputKeydown = (event: KeyboardEvent, index: number) => {
                 <label class="form-control w-full">
                     <div class="label">{{ $t('newGroup.date') }}</div>
                     <input class="input input-bordered" type="date" v-model="date" />
+                </label>
+                <label class="form-control w-full">
+                    <div class="label">{{ $t('notifications.email.yourEmail') }}</div>
+                    <p class="label pt-0 text-neutral">{{ $t('notifications.email.description') }}</p>
+                    <input class="input input-bordered" type="email" v-model="email" required autocomplete="email"
+                        :placeholder="$t('notifications.email.placeholder')" />
                 </label>
 
                 <div class="form-control w-full">

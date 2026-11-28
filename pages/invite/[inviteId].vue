@@ -11,19 +11,30 @@ const { data, error } = await useFetch(`/api/invites/${inviteId}`);
 
 const members = computed(() => data.value?.state === 'can-join' ? data.value.group.members : null);
 const selectedMember = ref<string | null>(null);
+const email = ref('');
+const joinError = ref(false);
+const { locale } = useI18n();
 
 const groupsStore = useGroupsStore();
 
 const joinGroup = async (groupId: string) => {
   const body: AcceptInviteBody = {
-    memberId: selectedMember.value!
+    memberId: selectedMember.value!,
+    email: email.value,
+    locale: locale.value,
   };
 
   // TODO move api call to group store
-  await $fetch(`/api/invites/${inviteId}/accept`, {
-    method: 'POST',
-    body: body
-  });
+  joinError.value = false;
+  try {
+    await $fetch(`/api/invites/${inviteId}/accept`, {
+      method: 'POST',
+      body: body
+    });
+  } catch {
+    joinError.value = true;
+    return;
+  }
   await groupsStore.getGroups({ force: true });
   router.push(localePath(`/groups/${groupId}`));
 };
@@ -88,9 +99,20 @@ definePageMeta({
             </label>
           </div>
 
-          <button @click="joinGroup(data.group.id)" class="mt-2 btn btn-primary" :disabled="!selectedMember">
-            {{ $t('join.join') }}
-          </button>
+          <form class="flex flex-col gap-3" @submit.prevent="joinGroup(data.group.id)">
+            <label class="form-control w-full">
+              <h2 class="mt-2 text-md font-bold">{{ $t('notifications.email.yourEmail') }}</h2>
+              <p class="text-neutral text-sm mb-2">{{ $t('notifications.email.description') }}</p>
+              <input class="input input-bordered" type="email" v-model="email" required autocomplete="email"
+                :placeholder="$t('notifications.email.placeholder')" />
+            </label>
+
+            <p v-if="joinError" class="text-error">{{ $t('notifications.email.error') }}</p>
+
+            <button type="submit" class="mt-2 btn btn-primary" :disabled="!selectedMember || !email">
+              {{ $t('join.join') }}
+            </button>
+          </form>
         </div>
       </div>
     </dialog>

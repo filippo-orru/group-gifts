@@ -100,6 +100,10 @@ const saveAll = async () => {
           <span :class="{ 'invisible': savingInProgress }">{{ $t('groupSettings.save') }}</span>
           <span v-if="savingInProgress" class="absolute loading loading-spinner"></span>
         </button>
+
+        <div class="divider my-0"></div>
+
+        <EmailNotifications :group-id="groupId" mode="settings" />
       </div>
     </GenericPanel>
   </div>

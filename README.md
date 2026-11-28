@@ -19,3 +19,7 @@ It works like this:
 
 ![Screenshot of balance](./_readme/balance.png)
 *After Christmas is over, check the **balance** page to see who owes and who gets money.*
+
+## Email notifications
+
+Members can enter their email address in a group to get notified when the person they buy gifts for edits their wishlist, plus a periodic digest of new chat messages. Configure SMTP via `NUXT_EMAIL_*` env vars (see [`.env.example`](./.env.example)); emails are disabled while `NUXT_EMAIL_SMTP_HOST` is empty.

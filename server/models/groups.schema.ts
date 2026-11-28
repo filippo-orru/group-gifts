@@ -22,6 +22,23 @@ interface BudgetForMember {
     flexible: boolean;
 }
 
+export interface DbEmailNotifications {
+    address: string;
+    locale: string;
+    /** Secret used in the unsubscribe link */
+    unsubscribeToken: string;
+    /** Chat messages up to this date have been covered by a digest (or predate the subscription) */
+    chatNotifiedUntil: Date;
+    lastChatDigestAt: Date | null;
+}
+
+/** Tracks wishlist edits that the responsible member has not been notified about yet */
+export interface DbPendingWishlistChange {
+    /** Wishlist as it was before the first unnotified edit */
+    previousItems: { id: string; name: string; }[];
+    lastEditAt: Date;
+}
+
 export interface DbGroupMember {
     id: string;
     name: string;
@@ -30,6 +47,8 @@ export interface DbGroupMember {
     wishlist: WishlistItem[];
     budget: BudgetForMember[];
     gifts: GiftItem[];
+    emailNotifications: DbEmailNotifications | null;
+    pendingWishlistChange: DbPendingWishlistChange | null;
 }
 
 export interface DbGroup {
@@ -115,6 +134,47 @@ const budgetForMemberSchema = new Schema({
     }
 }, { _id: false });
 
+const emailNotificationsSchema = new Schema<DbEmailNotifications>({
+    address: {
+        type: 'string',
+        required: true,
+    },
+    locale: {
+        type: 'string',
+        required: true,
+    },
+    unsubscribeToken: {
+        type: 'string',
+        required: true,
+    },
+    chatNotifiedUntil: {
+        type: 'date',
+        required: true,
+    },
+    lastChatDigestAt: {
+        type: 'date',
+        required: false,
+        default: null,
+    },
+}, { _id: false });
+
+const pendingWishlistChangeSchema = new Schema<DbPendingWishlistChange>({
+    previousItems: [new Schema({
+        id: {
+            type: 'string',
+            required: true,
+        },
+        name: {
+            type: 'string',
+            required: true,
+        },
+    }, { _id: false })],
+    lastEditAt: {
+        type: 'date',
+        required: true,
+    },
+}, { _id: false });
+
 const groupMemberSchema = new Schema<DbGroupMember>({
     id: {
         type: 'string',
@@ -131,6 +191,16 @@ const groupMemberSchema = new Schema<DbGroupMember>({
     wishlist: [wishlistSchema],
     budget: [budgetForMemberSchema],
     gifts: [giftSchema],
+    emailNotifications: {
+        type: emailNotificationsSchema,
+        required: false,
+        default: null,
+    },
+    pendingWishlistChange: {
+        type: pendingWishlistChangeSchema,
+        required: false,
+        default: null,
+    },
 }, { _id: false });
 
 
@@ -196,6 +266,7 @@ export const toClientGroup = async (group: DbGroup & { _id: Types.ObjectId }, me
     const groupMemberMe = {
         id: me.id,
         name: me.name,
+        email: me.emailNotifications?.address ?? null,
         wishlist: me.wishlist.map((item) => ({
             id: item.id,
             name: item.name,

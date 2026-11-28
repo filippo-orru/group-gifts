@@ -1,4 +1,4 @@
-import { type Group, type GroupBudgetForMe, type MyBudgetTransaction, type PutTransaction, type UpdateGroup } from "~/utils/types";
+import { type Group, type GroupBudgetForMe, type MyBudgetTransaction, type PutMyEmail, type PutTransaction, type UpdateGroup } from "~/utils/types";
 
 export const useGroupsStore = defineStore({
   id: 'groupStore',
@@ -79,6 +79,14 @@ export const useGroupsStore = defineStore({
         body: body,
       });
       transaction.completed = !transaction.completed;
+    },
+    async updateMyEmail(groupId: string, body: PutMyEmail) {
+      const group = await $fetch<Group>(`/api/groups/${groupId}/members/me/email`, {
+        method: 'PUT',
+        body: body,
+      });
+      const index = this.groups.findIndex((g) => g.id === groupId);
+      this.groups[index] = group;
     },
     async updateBudgetForAll(groupId: string, body: PutBudget) {
       const group = await $fetch<Group>(`/api/groups/${groupId}/budget`, {

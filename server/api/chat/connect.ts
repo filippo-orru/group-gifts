@@ -3,7 +3,6 @@ import { getTokenFromRequest } from "~/server/utils/auth";
 import type { DbUserInGroup } from "~/server/models/userGroups.schema";
 import type { DbChatMessage } from "~/server/models/messages.schema";
 import { toClientMessage } from "~/server/models/messages.schema";
-import { sendNotificationForToken } from "~/server/utils/notifications";
 import { Types } from "mongoose";
 import { toClientGroup } from "~/server/models/groups.schema";
 
@@ -34,24 +33,10 @@ export async function onNewChatMessage(
         groupId: message.groupId,
     }).exec();
     const tokens = usersInGroup
-        .map((userInGroup) => userInGroup.token)
-        .filter((token) => token !== message.memberId); // Don't send to the channel (= dont send to 'XYZ' of channel 'gift for XYZ')
-
-    const group = (await MongoGroups.findOne({
-        _id: message.groupId,
-    }).exec())!;
-    const authorName = group.members.find((member) => member.id === message.authorId)!.name;
-
-    let content = "";
-    if (message.content.length > 70) {
-        content = message.content.slice(0, 70) + "...";
-    } else {
-        content = message.content;
-    }
-    const messageNotificationText = `${authorName}: ${content}`;
+        .filter((userInGroup) => userInGroup.memberId !== message.memberId) // The member of channel 'gift for XYZ' can't see it
+        .map((userInGroup) => userInGroup.token);
 
     for (const token of tokens) {
-        // Send to active client
         const client = clients.get(token);
         if (client) {
             sendMessage(
@@ -61,14 +46,6 @@ export async function onNewChatMessage(
                     message: toClientMessage(dbMessage),
                 }
             );
-        }
-
-        if (token !== from.token) { // Don't send push notification to the author
-            // Send push notification. If the website is open, the message will not be shown
-            const messagingToken = await MongoMessagingTokens.findOne({ _id: token }).exec();
-            if (messagingToken) {
-                sendNotificationForToken(token, { title: group.name, body: messageNotificationText });
-            }
         }
     }
 }

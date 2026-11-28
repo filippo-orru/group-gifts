@@ -23,11 +23,15 @@ export default defineEventHandler(async (event) => {
     wishlist: [],
     gifts: [],
     budget: [],
-    responsibleMemberId: ''
+    responsibleMemberId: '',
+    emailNotifications: null,
+    pendingWishlistChange: null,
   }));
   members.forEach((member, index) => {
     member.responsibleMemberId = members[(index + 1) % members.length].id;
   });
+  // The creator is the first member
+  setEmailNotifications(members[0], body.email, body.locale);
 
   const group: DbGroup = {
     name: body.name!,

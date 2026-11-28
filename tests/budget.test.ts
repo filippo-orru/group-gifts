@@ -9,6 +9,8 @@ const demoMember = (index: number, length: number): DbGroupMember => {
         name: index.toString(),
         responsibleMemberId: ((index + 1) % length).toString(),
         wishlist: [],
+        emailNotifications: null,
+        pendingWishlistChange: null,
         budget: others.map(i => ({
             userId: i.toString(),
             amount: 100,

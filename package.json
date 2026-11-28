@@ -10,15 +10,14 @@
     "rename-server": "node scripts/rename-server.js",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
-    "serve": "firebase emulators:start",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "test": "vitest"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.25.9",
-    "@firebase/app-types": "^0.9.3",
     "@nuxt/devtools": "^1.6.0",
+    "@types/nodemailer": "^8.0.2",
     "nuxi": "^3.15.0",
     "vitest": "^2.1.5"
   },
@@ -32,18 +31,15 @@
     "axios": "^1.7.7",
     "cookie": "^1.0.1",
     "daisyui": "^4.12.14",
-    "firebase": "^11.0.2",
-    "firebase-admin": "^13.0.1",
+    "nodemailer": "^10.6.1",
     "nuxt": "^3.14.159",
     "nuxt-gtag": "^3.0.1",
     "nuxt-headlessui": "^1.2.0",
     "nuxt-mongoose": "^1.0.6",
     "nuxt-svgo": "^4.0.8",
-    "nuxt-vuefire": "^1.0.4",
     "postcss-custom-properties": "^14.0.4",
     "rimraf": "^6.0.1",
-    "vue": "^3.5.25",
-    "vuefire": "^3.2.0"
+    "vue": "^3.5.25"
   },
   "license": "MIT",
   "bugs": {

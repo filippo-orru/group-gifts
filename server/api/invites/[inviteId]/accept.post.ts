@@ -12,9 +12,12 @@ export default defineEventHandler(async (event) => {
   if (!group) {
     throw new Error("Invite not found");
   }
-  if (group.members.every((m) => m.id !== body.memberId)) {
+  const member = group.members.find((m) => m.id === body.memberId);
+  if (!member) {
     throw new Error("Member id not found in group");
   }
+  setEmailNotifications(member, body.email, body.locale);
+  await group.save();
 
   const userGroup = await MongoUserGroups.findOne({
     token: token,

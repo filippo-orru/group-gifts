@@ -7,6 +7,9 @@ export type CreateGroup = {
     maxBudget: number | null;
     secretMode: boolean;
     fixedBudget: number | null;
+    /** Email of the creator, who is the first member */
+    email: string;
+    locale: string;
 }
 
 export type UpdateGroup = {
@@ -33,10 +36,18 @@ export type PutMyWishlist = {
     items: MemberWishlistItem[];
 }
 
+export type PutMyEmail = {
+    /** null disables email notifications */
+    email: string | null;
+    locale: string;
+}
+
 export type PutOtherWishlist = { id: string; bought: boolean; }[];
 
 export interface AcceptInviteBody {
     memberId: string; // Selected 'me' member id
+    email: string;
+    locale: string;
 }
 
 // MARK: - Types
@@ -56,6 +67,7 @@ export interface Group {
 export interface GroupMemberMe {
     id: string;
     name: string;
+    email: string | null;
     wishlist: MemberWishlistItem[];
 }
 

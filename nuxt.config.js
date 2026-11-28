@@ -19,11 +19,23 @@ export default defineNuxtConfig({
     'nuxt-svgo',
     '@pinia/nuxt',
     'nuxt-mongoose',
-    'nuxt-vuefire',
   ],
 
   runtimeConfig: {
     mongoose: { uri: 'mongodb://localhost:27017/group-gifts' },
+    // Overridden at runtime by NUXT_EMAIL_* env vars, see .env.example
+    email: {
+      smtpHost: '',
+      smtpPort: 587,
+      smtpSecure: false,
+      smtpUser: '',
+      smtpPassword: '',
+      from: '',
+      baseUrl: 'https://gifts.filippo-orru.com',
+      checkIntervalMinutes: 5,
+      quietPeriodMinutes: 30,
+      chatDigestIntervalMinutes: 360,
+    },
   },
   mongoose: {
     uri: 'mongodb://localhost:27017/group-gifts',
@@ -125,18 +137,6 @@ export default defineNuxtConfig({
       fallbackLocale: 'en',
     },
     vueI18n: './i18n.config.ts', // if you are using custom path, default
-  },
-
-  vuefire: {
-    config: {
-      // Keep in sync with public/firebase-messaging-sw.js!
-      apiKey: "AIzaSyDqLgiOyZOsME9lDie0qRQwAxf-bfc7kUY",
-      authDomain: "group-gifts-4b208.firebaseapp.com",
-      projectId: "group-gifts-4b208",
-      storageBucket: "group-gifts-4b208.firebasestorage.app",
-      messagingSenderId: "530776730060",
-      appId: "1:530776730060:web:7791cd422580be9d31d569",
-    },
   },
 
   compatibilityDate: '2024-11-08',

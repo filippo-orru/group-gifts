@@ -213,26 +213,19 @@ export default defineI18nConfig(() => ({
                 error: 'Error saving wishes. Please try again.',
             },
             notifications: {
-                enable: {
-                    title: 'Enable Notifications',
-                    description: 'Tap here to enable notifications for new messages.',
-                    titleSuccess: 'Notifications enabled',
-                    descriptionSuccess: 'You will now receive notifications.',
-
-                    dialog: {
-                        title: 'Enable Notifications',
-                        description: 'To be notified about new messages and gifts, please enable the notifications here.',
-                        permissionDenied: 'You denied the permission to receive notifications. To reenable them, you need to go to the site settings in your browser.',
-                        error: 'Error enabling notifications. Please try again.',
-
-                        iosMustInstall: 'You are using an iPhone or iPad. Before you can enable notifications, you need to add the website to your home screen.{0}' +
-                            '{1} Tap the {2} icon and then "Add to Home Screen".',
-
-                        close: 'Close',
-                        dontAskAgain: 'Don\'t ask again',
-                        enable: 'Enable Notifications',
-                    }
-                }
+                email: {
+                    title: 'Get notified by email',
+                    yourEmail: 'Your email',
+                    description: 'Receive an email when the person you buy gifts for changes their wishlist, and a summary of new chat messages every few hours.',
+                    placeholder: 'your@email.com',
+                    enable: 'Enable',
+                    save: 'Save',
+                    disable: 'Turn off',
+                    enabled: 'Email notifications are on for {0}.',
+                    saved: 'Saved! You will get emails at {0}.',
+                    error: 'Could not save your email address. Please check it and try again.',
+                    dismiss: 'Not now',
+                },
             }
         },
         // MARK: DE
@@ -446,25 +439,19 @@ export default defineI18nConfig(() => ({
                 error: 'Fehler beim Speichern der Wünsche. Bitte versuche es noch einmal.',
             },
             notifications: {
-                enable: {
-                    title: 'Benachrichtigungen aktivieren',
-                    description: 'Tippe hier um Benachrichtigungen zu aktivieren.',
-                    titleSuccess: 'Benachrichtigungen aktiviert',
-                    descriptionSuccess: 'Du wirst jetzt Benachrichtigungen erhalten.',
-
-                    dialog: {
-                        title: 'Benachrichtigungen aktivieren',
-                        description: 'Um bei neue Nachrichten, Geschenken benachrichtigt zu werden, aktiviere bitte hier die Benachrichtigungen.',
-                        permissionDenied: 'Du hast die Benachrichtigungen abgelehnt. Um sie erneut zu aktivieren, musst du in die Seiteneinstellungen deines Browsers gehen.',
-                        error: 'Fehler beim Aktivieren der Benachrichtigungen. Bitte versuche es noch einmal.',
-                        iosMustInstall: 'Du benutzt ein iPhone oder iPad. Bevor du Benachrichtigungen aktivieren kannst, musst du die Website zu deinem Startbildschirm hinzufügen.{0}' +
-                            '{1} Tippe auf das {2} Symbol und dann "Zum Home-Bildschirm hinzufügen".',
-
-                        close: 'Schließen',
-                        dontAskAgain: 'Nicht mehr fragen',
-                        enable: 'Benachrichtigungen aktivieren',
-                    }
-                }
+                email: {
+                    title: 'Per E-Mail benachrichtigt werden',
+                    yourEmail: 'Deine E-Mail-Adresse',
+                    description: 'Erhalte eine E-Mail, wenn die Person, für die du Geschenke kaufst, ihre Wunschliste ändert, und alle paar Stunden eine Zusammenfassung neuer Chatnachrichten.',
+                    placeholder: 'deine@email.de',
+                    enable: 'Aktivieren',
+                    save: 'Speichern',
+                    disable: 'Deaktivieren',
+                    enabled: 'E-Mail-Benachrichtigungen sind für {0} aktiviert.',
+                    saved: 'Gespeichert! Du erhältst E-Mails an {0}.',
+                    error: 'Die E-Mail-Adresse konnte nicht gespeichert werden. Bitte prüfe sie und versuche es erneut.',
+                    dismiss: 'Nicht jetzt',
+                },
             }
         }
     }

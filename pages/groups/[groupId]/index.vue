@@ -117,7 +117,7 @@ const notJoinedMembers = computed(() => group.value.members.filter(m => !m.joine
         </i18n-t>
       </div>
 
-      <EnableNotifications />
+      <EmailNotifications :group-id="groupId" mode="prompt" />
 
       <!-- todo all-chat -->
       

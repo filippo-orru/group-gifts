@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-
-import EnableNotifications from './EnableNotifications.vue';
 const props = defineProps<{
   chatMessages: ChatMessage[],
   group: Group,
@@ -95,10 +93,6 @@ onUpdated(() => {
 
 <template>
   <div class="flex-1 overflow-hidden flex flex-col h-full">
-    <div class="px-3">
-      <EnableNotifications />
-    </div>
-
     <div class="flex-1 flex flex-col overflow-y-scroll" :class="{ 'invisible': !viewportReady }" ref="scrollViewport">
       <div class="px-1 pb-3">
         <span v-if="messagesByDayByAuthor.length == 0"

@@ -109,6 +109,23 @@ const getChatDigest = async (
   return { channels, coveredUntil };
 };
 
+/** Unanswered questions the recipient wasn't notified about yet. Empty while questions are still coming in. */
+const getPendingQuestions = async (group: GroupDocument, recipient: DbGroupMember, now: Date) => {
+  const questions = await MongoQuestions.find({
+    groupId: group.id,
+    memberId: recipient.id,
+    answer: null,
+    emailNotified: { $ne: true },
+  }).sort({ date: 1 }).exec();
+
+  const newestQuestion = questions[questions.length - 1];
+  if (!newestQuestion ||
+    now.getTime() - newestQuestion.date.getTime() < getEmailConfig().quietPeriodMinutes * 60_000) {
+    return [];
+  }
+  return questions;
+};
+
 const processGroup = async (group: GroupDocument, now: Date): Promise<number> => {
   const quietPeriodMs = getEmailConfig().quietPeriodMinutes * 60_000;
   const readyWishlistChanges = group.members.filter(m =>
@@ -128,16 +145,19 @@ const processGroup = async (group: GroupDocument, now: Date): Promise<number> =>
       .filter((u): u is WishlistUpdate => u !== null);
     const chatDigest = await getChatDigest(group, recipient, settings, now);
     const chatChannels = chatDigest?.channels ?? [];
+    const questions = await getPendingQuestions(group, recipient, now);
 
-    if (wishlistUpdates.length > 0 || chatChannels.length > 0) {
+    if (wishlistUpdates.length > 0 || chatChannels.length > 0 || questions.length > 0) {
       const email = renderNotificationEmail({
         locale: settings.locale,
         recipientName: recipient.name,
         groupName: group.name,
         groupUrl: appUrl(settings.locale, `/groups/${group.id}`),
+        wishlistUrl: appUrl(settings.locale, `/groups/${group.id}/wishlist`),
         unsubscribeUrl: unsubscribeUrl(settings.unsubscribeToken),
         wishlistUpdates,
         chatChannels,
+        questions: questions.map(q => truncate(q.question, MAX_MESSAGE_LENGTH)),
       });
 
       try {
@@ -152,6 +172,13 @@ const processGroup = async (group: GroupDocument, now: Date): Promise<number> =>
         wishlistChanges.forEach(m => failedWishlistMemberIds.add(m.id));
         continue;
       }
+    }
+
+    if (questions.length > 0) {
+      await MongoQuestions.updateMany(
+        { _id: { $in: questions.map(q => q._id) } },
+        { $set: { emailNotified: true } },
+      ).exec();
     }
 
     if (chatDigest) {

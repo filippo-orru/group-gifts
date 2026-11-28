@@ -10,6 +10,8 @@ export interface DbQuestion {
     question: string;
     answer: string | null;
     date: Date;
+    /** Whether the member the question is for was notified about it by email */
+    emailNotified: boolean;
 }
 
 export const MongoQuestions = defineMongooseModel<DbQuestion>({
@@ -39,6 +41,11 @@ export const MongoQuestions = defineMongooseModel<DbQuestion>({
         date: {
             type: 'date',
             required: true,
+        },
+        emailNotified: {
+            type: 'boolean',
+            required: false,
+            default: false,
         },
     },
 });

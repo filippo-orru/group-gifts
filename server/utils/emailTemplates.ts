@@ -22,9 +22,13 @@ export interface NotificationEmailData {
   recipientName: string;
   groupName: string;
   groupUrl: string;
+  /** Where the recipient answers questions */
+  wishlistUrl: string;
   unsubscribeUrl: string;
   wishlistUpdates: WishlistUpdate[];
   chatChannels: ChatChannelDigest[];
+  /** Anonymous questions to the recipient, oldest first */
+  questions: string[];
 }
 
 const translations = {
@@ -35,6 +39,11 @@ const translations = {
     subjectMixed: (group: string) => `News in ${group}`,
     chatTitle: (name: string, count: number) => `${count === 1 ? '1 new message' : `${count} new messages`} · Gift for ${name}`,
     moreMessages: (count: number) => count === 1 ? '+ 1 earlier message' : `+ ${count} earlier messages`,
+    questionsTitle: (count: number) => count === 1
+      ? 'Someone asked you a question about your wishes'
+      : `Someone asked you ${count} questions about your wishes`,
+    questionsInfo: 'Questions are anonymous, nobody can see who asked. Your answers are visible to everyone else in the group.',
+    answerQuestions: 'Answer now',
     openGroup: 'Open Group Gifts',
     footer: (group: string) => `You receive this email because you enabled email notifications for the group "${group}".`,
     unsubscribe: 'Unsubscribe',
@@ -46,6 +55,11 @@ const translations = {
     subjectMixed: (group: string) => `Neuigkeiten in ${group}`,
     chatTitle: (name: string, count: number) => `${count === 1 ? '1 neue Nachricht' : `${count} neue Nachrichten`} · Geschenk für ${name}`,
     moreMessages: (count: number) => count === 1 ? '+ 1 frühere Nachricht' : `+ ${count} frühere Nachrichten`,
+    questionsTitle: (count: number) => count === 1
+      ? 'Jemand hat dir eine Frage zu deinen Wünschen gestellt'
+      : `Jemand hat dir ${count} Fragen zu deinen Wünschen gestellt`,
+    questionsInfo: 'Fragen sind anonym, niemand kann sehen, wer gefragt hat. Alle anderen in der Gruppe sehen deine Antworten.',
+    answerQuestions: 'Jetzt antworten',
     openGroup: 'Group Gifts öffnen',
     footer: (group: string) => `Du erhältst diese E-Mail, weil du E-Mail-Benachrichtigungen für die Gruppe „${group}“ aktiviert hast.`,
     unsubscribe: 'Abmelden',
@@ -123,7 +137,26 @@ const chatChannelHtml = (t: Translation, channel: ChatChannelDigest): string => 
 </div>`;
 };
 
+const questionsHtml = (t: Translation, questions: string[]): string => {
+  const items = questions.map(q => `
+    <p style="margin:0 0 6px; font-size:15px; line-height:1.45; color:${colors.text};">${escapeHtml(q)}</p>`).join('');
+
+  return `
+<div style="padding:16px 0 0; margin-top:16px; border-top:1px solid ${colors.border};">
+  ${sectionTitle(t.questionsTitle(questions.length))}
+  <div style="padding:10px 14px; background:${colors.quoteBackground}; border-left:3px solid ${colors.primary}; border-radius:4px;">${items}
+  </div>
+  <p style="margin:8px 0 0; font-size:13px; line-height:1.45; color:${colors.muted};">${escapeHtml(t.questionsInfo)}</p>
+</div>`;
+};
+
 const getSubject = (t: Translation, data: NotificationEmailData): string => {
+  if (data.questions.length > 0 && data.chatChannels.length === 0 && data.wishlistUpdates.length === 0) {
+    return t.questionsTitle(data.questions.length);
+  }
+  if (data.questions.length > 0) {
+    return t.subjectMixed(data.groupName);
+  }
   if (data.chatChannels.length === 0 && data.wishlistUpdates.length === 1) {
     return t.wishlistUpdated(data.wishlistUpdates[0].memberName);
   }
@@ -137,6 +170,7 @@ const getSubject = (t: Translation, data: NotificationEmailData): string => {
 const renderHtml = (t: Translation, data: NotificationEmailData, subject: string): string => {
   const wishlistSection = data.wishlistUpdates.map(u => wishlistUpdateHtml(t, u)).join('');
   const chatSection = data.chatChannels.map(c => chatChannelHtml(t, c)).join('');
+  const questionsSection = data.questions.length > 0 ? questionsHtml(t, data.questions) : '';
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(data.locale)}">
@@ -162,9 +196,12 @@ const renderHtml = (t: Translation, data: NotificationEmailData, subject: string
             <td bgcolor="${colors.card}" style="background:${colors.card}; border-radius:12px; padding:24px; font-family:${fontStack}; color:${colors.text};">
               <p style="margin:0 0 4px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:${colors.muted};">${escapeHtml(data.groupName)}</p>
               <p style="margin:0; font-size:20px; font-weight:700; color:${colors.text};">${escapeHtml(t.greeting(data.recipientName))}</p>
+              ${questionsSection}
               ${wishlistSection}
               ${chatSection}
-              ${button(data.groupUrl, t.openGroup)}
+              ${data.questions.length > 0 && data.wishlistUpdates.length === 0 && data.chatChannels.length === 0
+                ? button(data.wishlistUrl, t.answerQuestions)
+                : button(data.groupUrl, t.openGroup)}
             </td>
           </tr>
           <tr>
@@ -183,6 +220,12 @@ const renderHtml = (t: Translation, data: NotificationEmailData, subject: string
 
 const renderText = (t: Translation, data: NotificationEmailData): string => {
   const lines: string[] = [t.greeting(data.recipientName), ''];
+
+  if (data.questions.length > 0) {
+    lines.push(t.questionsTitle(data.questions.length));
+    data.questions.forEach(q => lines.push(`  ${q}`));
+    lines.push(t.questionsInfo, `${t.answerQuestions}: ${data.wishlistUrl}`, '');
+  }
 
   const textMarker: Record<WishlistItemChange['status'], string> = { unchanged: ' ', added: '+', removed: '-' };
   for (const update of data.wishlistUpdates) {

@@ -51,9 +51,9 @@ const ask = async () => {
     </div>
 
     <form class="flex gap-2" @submit.prevent="ask">
-      <input ref="input" class="input input-bordered grow" v-model="questionInput" :placeholder="$t('questions.placeholder')"
+      <input ref="input" class="input input-bordered grow min-w-0" v-model="questionInput" :placeholder="$t('questions.placeholder')"
         :disabled="!member.hasEmailNotifications" />
-      <button class="btn btn-primary relative" type="submit" :disabled="!member.hasEmailNotifications || !questionInput.trim()">
+      <button class="btn btn-primary relative shrink-0" type="submit" :disabled="!member.hasEmailNotifications || !questionInput.trim()">
         <span class="flex items-center gap-2" :class="{ 'invisible': state === 'sending' }">
           <i class="las la-user-secret text-xl"></i>
           {{ $t('questions.ask') }}

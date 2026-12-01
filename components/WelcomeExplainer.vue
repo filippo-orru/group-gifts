@@ -92,11 +92,18 @@ const onToggle = (event: Event) => {
           <i class="las la-user-secret text-xl shrink-0"></i>
           <span>{{ $t('welcome.question', [recipient.name.capitalize()]) }}</span>
         </div>
-        <NuxtLinkLocale :to="`/groups/${group.id}/members/${recipient.id}/gifts#questions`"
-          class="btn btn-sm btn-primary self-start">
-          <i class="las la-question-circle text-lg"></i>
-          {{ $t('welcome.questionCta', [recipient.name.capitalize()]) }}
-        </NuxtLinkLocale>
+        <div class="flex flex-wrap gap-2">
+          <NuxtLinkLocale :to="`/groups/${group.id}/members/${recipient.id}/gifts#questions`"
+            class="btn btn-sm btn-primary">
+            <i class="las la-question-circle text-lg"></i>
+            {{ $t('welcome.questionCta', [recipient.name.capitalize()]) }}
+          </NuxtLinkLocale>
+          <NuxtLinkLocale :to="`/groups/${group.id}/members/${recipient.id}/gifts#wishlist`"
+            class="btn btn-sm btn-outline btn-primary">
+            <i class="las la-list text-lg"></i>
+            {{ $t('welcome.recipientWishlistCta', [recipient.name.capitalize()]) }}
+          </NuxtLinkLocale>
+        </div>
       </li>
     </ol>
   </details>

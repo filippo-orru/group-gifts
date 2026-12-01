@@ -4,6 +4,12 @@ const props = defineProps<{
   member: GroupMember,
 }>();
 
+const route = useRoute();
+const section = ref<HTMLElement | null>(null);
+onMounted(() => {
+  if (route.hash !== '#wishlist') return;
+  section.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 const toggleBought = (wish: OtherMemberWishlistItem) => {
   const newBought = !wish.bought;
@@ -38,7 +44,7 @@ const showInviteDialog = ref(false);
     <InviteFriendsModal v-if="showInviteDialog" :invite-id="group.inviteId" :onClose="() => showInviteDialog = false" />
   </Transition>
 
-  <div class="flex flex-col mb-4">
+  <div ref="section" id="wishlist" class="flex flex-col mb-4">
     <h1 class="text-2xl mt-3">{{ $t('memberHome.wishlistTitle', [member.name.capitalize()]) }}</h1>
     <p class="text-neutral">
       <i18n-t v-if="!member.joined" :keypath="'memberHome.notJoinedYet'">

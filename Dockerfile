@@ -1,21 +1,24 @@
+# syntax=docker/dockerfile:1
 FROM node:20-slim AS base
+# Keep in step with packageManager in package.json.
+RUN npm install -g pnpm@10.24.0 --no-audit --no-fund
 
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
-
-FROM base AS prod
-
-RUN mkdir -p /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml /app/
+# Dependencies only depend on the manifest and lockfile, so source changes never reinstall them.
+FROM base AS deps
 WORKDIR /app
-RUN pnpm fetch --prod
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,target=/pnpm/store \
+    pnpm install --frozen-lockfile --prod --prefer-offline --store-dir=/pnpm/store --package-import-method=copy
 
-COPY . /app
-RUN pnpm install --offline --frozen-lockfile --prod
+FROM deps AS build
+COPY . .
 RUN pnpm run build
 
-FROM base
-COPY --from=prod /app/.output /app/.output
-EXPOSE 8000
-CMD [ "node", "/app/.output/server/index.mjs" ]
+# The node-server preset bundles its runtime dependencies into .output.
+FROM node:20-slim
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/.output ./.output
+EXPOSE 3000
+USER node
+CMD ["node", ".output/server/index.mjs"]

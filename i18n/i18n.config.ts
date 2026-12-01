@@ -368,7 +368,7 @@ export default defineI18nConfig(() => ({
                 dueDate: 'bis zum {0}, {1}',
                 question: 'Du weißt nicht genau, was sich {0} wünscht? Frag anonym, z. B. „Magst du lieber Gold oder Silber?“',
                 questionCta: '{0} eine Frage stellen',
-                recipientWishlistCta: 'Wunschliste von {0} ansehen',
+                recipientWishlistCta: '{0}s Wunschliste',
             },
             invite: {
                 title: 'Lade die Teilnehmer ein!',

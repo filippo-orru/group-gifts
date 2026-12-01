@@ -5,7 +5,7 @@ import type { AcceptInviteBody } from '~/utils/types';
 const localePath = useLocalePath();
 const router = useRouter();
 const inviteId = router.currentRoute.value.params.inviteId;
-const changeMember = router.currentRoute.value.query.changeMember;
+const changeMember = !!router.currentRoute.value.query.changeMember;
 
 const { data, error } = await useFetch(`/api/invites/${inviteId}`);
 

@@ -31,6 +31,7 @@ const demoGroup = (): DbGroup => ({
     inviteId: '',
     maxBudget: null,
     secretMode: false,
+    fixedBudget: null,
     date: new Date(0),
     members: [
         demoMember(0, 3),
@@ -38,7 +39,10 @@ const demoGroup = (): DbGroup => ({
         demoMember(2, 3),
     ],
     createdDate: new Date(0),
-    transactions: []
+    transactions: [],
+    exclusions: [],
+    previousPairings: [],
+    nextGroupId: null,
 });
 
 describe('budget calculation', () => {
@@ -148,18 +152,17 @@ describe('budget calculation', () => {
     test('floats', () => {
         const group = demoGroup();
         group.members[0].gifts[0].price = 50.5; // bought by '1' for '0'
-        group.members[0].budget[1].amount = 66;
+        group.members[0].budget[1].amount = 66; // '2' budgets 66 for '0'
+        // total expenses 150.5, budget 166 -> 15.5 underspending split between '1' and '2' by their budgets
 
         const budget = calculateGroupBudget(group);
 
-        console.log(budget.membersBudgets); // TODO
-
-        expect(budget.membersBudgets[0].overspend.amount).toBe(0); 
+        expect(budget.membersBudgets[0].overspend.amount).toBe(0);
         expect(budget.membersBudgets[0].underspend.amount).toBe(0);
         expect(budget.membersBudgets[1].overspend.amount).toBe(0);
-        expect(budget.membersBudgets[1].underspend.amount).toBe((66 - 50.5) / 2);
+        expect(budget.membersBudgets[1].underspend.amount).toBeCloseTo(15.5 * 100 / 166);
         expect(budget.membersBudgets[2].overspend.amount).toBe(0);
-        expect(budget.membersBudgets[2].underspend.amount).toBe((66 - 50.5) / 2);
+        expect(budget.membersBudgets[2].underspend.amount).toBeCloseTo(15.5 * 66 / 166);
     });
 });
 
@@ -243,15 +246,14 @@ describe('transactions', () => {
         const group = demoGroup();
         group.members[0].gifts[0].price = 50.5; // bought by '1' for '0'
         group.members[0].budget[1].amount = 66;
-        // total expenses 150.5, budget 166 -> 15.5 underspending split between '1' and '2'
+        // total expenses 150.5, budget 166 -> 15.5 underspending split between '1' and '2' by their budgets.
+        // '1' spent 50.5 of a 100 budget, so pays '2' the rest minus their share of the underspending.
 
         const budget = calculateGroupBudget(group);
 
-        console.log(budget.allTransactions);  // TODO
-
         expect(budget.allTransactions).toHaveLength(1);
         expect(budget.allTransactions).toContainEqual<BudgetTransaction>({
-            fromId: '1', toId: '2', amountCents: (66 - 50.5) / 2 * 100
+            fromId: '1', toId: '2', amountCents: Math.round((100 - 50.5 - 15.5 * 100 / 166) * 100)
         });
     });
 });

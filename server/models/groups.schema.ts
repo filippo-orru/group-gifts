@@ -342,7 +342,7 @@ export const toClientGroup = async (group: DbGroup & { _id: Types.ObjectId }, me
                         name: item.name,
                         bought: item.bought,
                     })),
-                    joined: usersForGroup.some((u) => u.memberId === member.id),
+                    joined: usersForGroup.some((u) => u.memberId === member.id && u.viewedDate !== null),
                     myBudget: myBudget ? {
                         amount: myBudget.amount,
                         flexible: myBudget.flexible,

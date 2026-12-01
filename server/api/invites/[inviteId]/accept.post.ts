@@ -31,6 +31,7 @@ export default defineEventHandler(async (event) => {
     token: token,
     groupId: group._id,
     memberId: body.memberId,
+    viewedDate: new Date(),
   };
 
   await MongoUserGroups.create(userGroupAssociation);

@@ -4,6 +4,7 @@ export default defineEventHandler(async (event): Promise<Group[]> => {
   const token = getToken(event);
 
   const userGroups = await MongoUserGroups.find({ token: token }).exec();
+  await MongoUserGroups.updateMany({ token: token, viewedDate: null }, { $set: { viewedDate: new Date() } }).exec();
 
   const groups = await MongoGroups.find({
     _id: {

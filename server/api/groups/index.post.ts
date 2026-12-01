@@ -76,18 +76,25 @@ export default defineEventHandler(async (event) => {
 
   const dbGroup = await MongoGroups.create(group);
 
+  const now = new Date();
   const userGroupAssociations: DbUserInGroup[] = [];
   if (previousGroup) {
+    // Previous members get access right away, but only count as joined once they have seen the new group
     const previousUsers = await MongoUserGroups.find({ groupId: previousGroup._id }).exec();
     userGroupAssociations.push(...previousUsers
       .filter((u) => members.some((m) => m.id === u.memberId))
-      .map((u): DbUserInGroup => ({ token: u.token, groupId: dbGroup._id, memberId: u.memberId })));
+      .map((u): DbUserInGroup => ({
+        token: u.token,
+        groupId: dbGroup._id,
+        memberId: u.memberId,
+        viewedDate: u.token === token ? now : null,
+      })));
 
     previousGroup.nextGroupId = dbGroup._id.toHexString();
     await previousGroup.save();
   }
   if (!userGroupAssociations.some((u) => u.token === token)) {
-    userGroupAssociations.push({ token, groupId: dbGroup._id, memberId: members[0].id });
+    userGroupAssociations.push({ token, groupId: dbGroup._id, memberId: members[0].id, viewedDate: now });
   }
 
   await MongoUserGroups.insertMany(userGroupAssociations);

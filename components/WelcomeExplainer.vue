@@ -88,18 +88,19 @@ const onToggle = (event: Event) => {
             {{ $t('welcome.dueDate', [giftDate, timeUntilGiftDate]) }}
           </span>
         </div>
-        <div class="grow flex items-start gap-2 rounded-lg border border-dashed border-accent bg-accent/10 px-3 py-2 text-sm">
+        <div v-if="recipient.hasEmailNotifications"
+          class="flex items-start gap-2 rounded-lg border border-dashed border-accent bg-accent/10 px-3 py-2 text-sm">
           <i class="las la-user-secret text-xl shrink-0"></i>
           <span>{{ $t('welcome.question', [recipient.name.capitalize()]) }}</span>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <NuxtLinkLocale :to="`/groups/${group.id}/members/${recipient.id}/gifts#questions`"
-            class="btn btn-sm btn-primary">
+        <div class="mt-auto flex flex-wrap gap-2">
+          <NuxtLinkLocale v-if="recipient.hasEmailNotifications"
+            :to="`/groups/${group.id}/members/${recipient.id}/gifts#questions`" class="btn btn-sm btn-primary">
             <i class="las la-question-circle text-lg"></i>
             {{ $t('welcome.questionCta', [recipient.name.capitalize()]) }}
           </NuxtLinkLocale>
           <NuxtLinkLocale :to="`/groups/${group.id}/members/${recipient.id}/gifts#wishlist`"
-            class="btn btn-sm btn-outline btn-primary">
+            class="btn btn-sm btn-primary" :class="{ 'btn-outline': recipient.hasEmailNotifications }">
             <i class="las la-list text-lg"></i>
             {{ $t('welcome.recipientWishlistCta', [recipient.name.capitalize()]) }}
           </NuxtLinkLocale>

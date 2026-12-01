@@ -7,8 +7,8 @@ export type CreateGroup = {
     date: number;
     /** The first member is the creator */
     members: CreateGroupMember[];
-    /** Pairs of indices into [members] */
-    exclusions: [number, number][];
+    /** Each exclusion is a list of indices into [members] */
+    exclusions: number[][];
     maxBudget: number | null;
     secretMode: boolean;
     fixedBudget: number | null;

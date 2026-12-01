@@ -1,5 +1,10 @@
-/** Two members who must not be assigned to each other, in either direction */
-export type Exclusion = [string, string];
+/** Members who must not be assigned to each other, in any direction, e.g. a couple or a family */
+export type Exclusion = string[];
+
+/** An exclusion needs at least two distinct members, all of which must exist */
+export const isValidExclusion = <T>(exclusion: unknown, isMember: (member: T) => boolean): exclusion is T[] =>
+    Array.isArray(exclusion) && exclusion.length >= 2 &&
+    new Set(exclusion).size === exclusion.length && exclusion.every(isMember);
 
 /** `giverId` was responsible for `receiverId` */
 export interface Pairing {
@@ -61,7 +66,7 @@ export const drawAssignment = (
     previousPairings: Pairing[],
 ): AssignmentResult => {
     const isExcluded = (a: string, b: string) =>
-        a === b || exclusions.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+        a === b || exclusions.some((exclusion) => exclusion.includes(a) && exclusion.includes(b));
     const wasPreviousPairing = (giverId: string, receiverId: string) =>
         previousPairings.some(p => p.giverId === giverId && p.receiverId === receiverId);
 

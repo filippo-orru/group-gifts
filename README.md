@@ -26,7 +26,7 @@ It works like this:
 - **Secret chats**: every member has a group chat they can't see, so the others can plan surprises
 - **Bought markers**: others can tick off wishes as bought, without the wisher ever seeing it
 - **Anonymous questions**: not sure about a wish? Ask the wisher anonymously, nobody can see who asked
-- **Random assignment with exclusions**: everyone is randomly assigned one person, and couples (or anyone else) can be kept from drawing each other
+- **Random assignment with exclusions**: everyone is randomly assigned one person, and couples or whole families can be kept from drawing each other
 - **Next year**: continue a group for next year with the same members and settings. Everyone is added automatically, and nobody gets the same person again if possible
 - **Target budget**: everyone gets gifts worth about the same amount, and the person responsible decides whether to go over
 - **Advanced budgeting**: optionally let everyone set individual (and flexible, or capped) budgets, then see on the **balance** page who owes money to whom

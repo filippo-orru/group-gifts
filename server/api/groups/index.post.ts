@@ -2,7 +2,7 @@ import { readBody } from 'h3';
 import { onGroupUpdate } from '~/server/api/chat/connect';
 import type { DbGroup, DbGroupMember } from '~/server/models/groups.schema';
 import type { DbUserInGroup } from '~/server/models/userGroups.schema';
-import type { Exclusion, Pairing } from '~/utils/assignment';
+import { isValidExclusion, type Exclusion, type Pairing } from '~/utils/assignment';
 import { generateId } from '~/utils/utils';
 import type { CreateGroup } from '~/utils/types';
 
@@ -15,7 +15,9 @@ export default defineEventHandler(async (event) => {
 
   if (!body.name || !body.members || !body.date || body.members.length < 2 ||
     body.members.some((member) => !member.name) ||
-    body.exclusions.some((pair) => pair.some((index) => !body.members[index]))) {
+    !Array.isArray(body.exclusions) ||
+    body.exclusions.some((exclusion) =>
+      !isValidExclusion(exclusion, (index: number) => Number.isInteger(index) && !!body.members[index]))) {
     // TODO use library like zod
     throw createError({ statusCode: 400, statusMessage: 'Invalid request' });
   }
@@ -50,7 +52,7 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  const exclusions = body.exclusions.map(([a, b]): Exclusion => [members[a].id, members[b].id]);
+  const exclusions = body.exclusions.map((exclusion): Exclusion => exclusion.map((index) => members[index].id));
   const previousPairings = (previousGroup?.members ?? []).map((m): Pairing => ({
     giverId: m.responsibleMemberId,
     receiverId: m.id,

@@ -41,13 +41,13 @@ export default defineI18nConfig(() => ({
                 creatingGroup: 'Creating Group...',
                 exclusionsTitle: 'Who shouldn\'t draw whom?',
                 exclusionsDescription: 'Everyone is randomly assigned one person to buy gifts for. ' +
-                    'Add pairs who should never be assigned to each other, for example couples.',
+                    'Select people who should never be assigned to each other, for example couples or families.',
                 previousGroupInfo: 'Continuing {0}. Everyone who joined it is added automatically, ' +
                     'and nobody gets the same person as last time, if possible.',
             },
             exclusions: {
-                pair: '{0} and {1} don\'t draw each other',
-                select: 'Select',
+                group: '{0} don\'t draw each other',
+                select: 'Select two or more people:',
                 add: 'Add',
                 remove: 'Remove',
                 impossible: 'With these exclusions there is no way to assign everyone. Please remove some.',
@@ -312,13 +312,13 @@ export default defineI18nConfig(() => ({
                 creatingGroup: 'Gruppe wird erstellt...',
                 exclusionsTitle: 'Wer soll wen nicht ziehen?',
                 exclusionsDescription: 'Jede*r bekommt zufällig eine Person zugelost, für die er/sie Geschenke kauft. ' +
-                    'Füge Paare hinzu, die sich nie gegenseitig ziehen sollen, zum Beispiel Partner*innen.',
+                    'Wähle Personen aus, die sich nie gegenseitig ziehen sollen, zum Beispiel Paare oder Familien.',
                 previousGroupInfo: 'Fortsetzung von {0}. Alle, die dort beigetreten sind, werden automatisch hinzugefügt, ' +
                     'und niemand bekommt dieselbe Person wie letztes Mal, falls möglich.',
             },
             exclusions: {
-                pair: '{0} und {1} ziehen sich nicht gegenseitig',
-                select: 'Auswählen',
+                group: '{0} ziehen sich nicht gegenseitig',
+                select: 'Wähle zwei oder mehr Personen aus:',
                 add: 'Hinzufügen',
                 remove: 'Entfernen',
                 impossible: 'Mit diesen Ausschlüssen kann nicht allen eine Person zugelost werden. Bitte entferne welche.',

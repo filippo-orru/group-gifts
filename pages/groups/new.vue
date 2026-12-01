@@ -90,8 +90,8 @@ const submit = async (event: SubmitEvent) => {
             date: new Date(date.value).getTime(),
             members: memberNames.value.map(m => ({ name: m.name, previousId: m.previousId })),
             exclusions: exclusions.value
-                .filter((pair) => pair.every((key) => indexByKey.has(key)))
-                .map(([a, b]) => [indexByKey.get(a)!, indexByKey.get(b)!]),
+                .map((exclusion) => exclusion.filter((key) => indexByKey.has(key)).map((key) => indexByKey.get(key)!))
+                .filter((exclusion) => exclusion.length >= 2),
             maxBudget: hasMaxBudget.value ? maxBudget.value : null,
             secretMode: secretMode.value,
             fixedBudget: fixedBudget.value,

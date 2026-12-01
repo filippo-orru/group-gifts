@@ -137,6 +137,8 @@ const isOver = computed(() => {
         </i18n-t>
       </div>
 
+      <WelcomeExplainer v-if="!isOver" :group="group" />
+
       <EmailNotifications :group-id="groupId" mode="prompt" />
 
       <NuxtLinkLocale v-if="isOver" :to="nextGroupHref"

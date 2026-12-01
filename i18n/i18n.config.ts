@@ -65,6 +65,14 @@ export default defineI18nConfig(() => ({
                 answerPlaceholder: 'Your answer',
                 answer: 'Answer',
             },
+            welcome: {
+                title: 'Welcome! Here\'s what to do',
+                wishlist: 'Add a few things to your wishlist. Everyone else in the group can see it.',
+                wishlistCta: 'Edit your wishlist',
+                responsible: 'You\'re buying a gift for {0} by {1} ({2}).',
+                question: 'Not sure what {0} wants? Ask an anonymous question, like "Do you prefer gold or silver?"',
+                questionCta: 'Ask {0} a question',
+            },
             invite: {
                 title: 'Invite your friends!',
                 description: 'Copy this link and send it to your friends, so they can join the group.',
@@ -335,6 +343,14 @@ export default defineI18nConfig(() => ({
                 myDescription: 'Deine Freunde haben dir diese Fragen anonym gestellt. Alle anderen in der Gruppe sehen deine Antworten.',
                 answerPlaceholder: 'Deine Antwort',
                 answer: 'Antworten',
+            },
+            welcome: {
+                title: 'Willkommen! So geht\'s',
+                wishlist: 'Trag ein paar Dinge in deine Wunschliste ein. Alle anderen in der Gruppe können sie sehen.',
+                wishlistCta: 'Wunschliste bearbeiten',
+                responsible: 'Du besorgst ein Geschenk für {0}, bis zum {1} ({2}).',
+                question: 'Du weißt nicht genau, was sich {0} wünscht? Stell eine anonyme Frage, z. B. „Magst du lieber Gold oder Silber?“',
+                questionCta: '{0} eine Frage stellen',
             },
             invite: {
                 title: 'Lade die Teilnehmer ein!',

@@ -5,6 +5,15 @@ const props = defineProps<{
 }>();
 
 const groupsStore = useGroupsStore();
+const route = useRoute();
+
+const section = ref<HTMLElement | null>(null);
+const input = ref<HTMLInputElement | null>(null);
+onMounted(() => {
+  if (route.hash !== '#questions') return;
+  section.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  input.value?.focus({ preventScroll: true });
+});
 
 const questionInput = ref('');
 const state = ref<'initial' | 'sending' | 'error'>('initial');
@@ -25,7 +34,7 @@ const ask = async () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 mb-4">
+  <div ref="section" id="questions" class="flex flex-col gap-3 mb-4">
     <h1 class="text-2xl mt-3">{{ $t('questions.title', [member.name.capitalize()]) }}</h1>
     <p class="text-neutral">{{ $t('questions.description', [member.name.capitalize()]) }}</p>
 
@@ -42,7 +51,7 @@ const ask = async () => {
     </div>
 
     <form class="flex gap-2" @submit.prevent="ask">
-      <input class="input input-bordered grow" v-model="questionInput" :placeholder="$t('questions.placeholder')" />
+      <input ref="input" class="input input-bordered grow" v-model="questionInput" :placeholder="$t('questions.placeholder')" />
       <button class="btn btn-primary relative" type="submit" :disabled="!questionInput.trim()">
         <span class="flex items-center gap-2" :class="{ 'invisible': state === 'sending' }">
           <i class="las la-user-secret text-xl"></i>

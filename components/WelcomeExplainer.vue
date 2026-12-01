@@ -42,39 +42,61 @@ const onToggle = (event: Event) => {
 </script>
 
 <template>
-  <details :open="open" @toggle="onToggle" class="group mb-3 rounded-lg bg-base-200">
-    <summary class="flex items-center gap-3 px-5 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-      <i class="las la-hand-sparkles text-2xl"></i>
-      <span class="grow font-bold">{{ $t('welcome.title') }}</span>
-      <i class="las la-angle-down text-xl transition-transform group-open:rotate-180"></i>
+  <details :open="open" @toggle="onToggle"
+    class="group relative mb-3 overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-primary to-secondary text-primary-content">
+    <!-- Decoration -->
+    <i class="las la-snowflake pointer-events-none absolute -top-6 -right-6 text-[9rem] opacity-10 rotate-12"></i>
+    <i class="las la-snowflake pointer-events-none absolute top-16 right-24 text-4xl opacity-15"></i>
+    <i class="las la-star pointer-events-none absolute bottom-6 -left-4 text-7xl opacity-10 -rotate-12"></i>
+
+    <summary
+      class="relative flex items-center gap-4 px-5 py-4 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+      <div class="shrink-0 w-12 h-12 rounded-full bg-white/15 ring-2 ring-white/30 flex items-center justify-center">
+        <i class="las la-gift text-3xl"></i>
+      </div>
+      <div class="grow flex flex-col">
+        <span class="text-xl font-bold leading-tight">{{ $t('welcome.title', [group.me.name.capitalize()]) }}</span>
+        <span class="text-sm opacity-80">{{ $t('welcome.subtitle', [group.name]) }}</span>
+      </div>
+      <div class="shrink-0 w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+        <i class="las la-angle-down text-lg transition-transform duration-300 group-open:rotate-180"></i>
+      </div>
     </summary>
 
-    <ol class="flex flex-col gap-4 px-5 pb-4">
-      <li class="flex items-start gap-3">
-        <span class="badge badge-accent shrink-0 mt-0.5">1</span>
-        <div class="flex flex-col gap-2 items-start">
-          <span>{{ $t('welcome.wishlist') }}</span>
-          <NuxtLinkLocale :to="`/groups/${group.id}/wishlist`" class="btn btn-sm btn-outline">
-            <i class="las la-gift text-lg"></i>
-            {{ $t('welcome.wishlistCta') }}
-          </NuxtLinkLocale>
+    <ol class="relative grid gap-3 px-4 pb-4" :class="{ 'sm:grid-cols-2': recipient }">
+      <li class="flex flex-col gap-3 rounded-xl bg-base-100 text-base-content p-4 shadow">
+        <div class="flex items-center gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-full bg-accent text-accent-content font-bold flex items-center justify-center">1</span>
+          <h2 class="font-bold">{{ $t('welcome.wishlistTitle') }}</h2>
         </div>
+        <p class="grow text-base-content/80">{{ $t('welcome.wishlist') }}</p>
+        <NuxtLinkLocale :to="`/groups/${group.id}/wishlist`" class="btn btn-sm btn-primary self-start">
+          <i class="las la-pen text-lg"></i>
+          {{ $t('welcome.wishlistCta') }}
+        </NuxtLinkLocale>
       </li>
-      <li v-if="recipient" class="flex items-start gap-3">
-        <span class="badge badge-accent shrink-0 mt-0.5">2</span>
-        <div class="flex flex-col gap-2 items-start">
-          <i18n-t keypath="welcome.responsible" tag="span">
-            <b>{{ recipient.name.capitalize() }}</b>
-            <b>{{ giftDate }}</b>
-            <span>{{ timeUntilGiftDate }}</span>
-          </i18n-t>
-          <span class="text-neutral">{{ $t('welcome.question', [recipient.name.capitalize()]) }}</span>
-          <NuxtLinkLocale :to="`/groups/${group.id}/members/${recipient.id}/gifts#questions`"
-            class="btn btn-sm btn-outline">
-            <i class="las la-user-secret text-lg"></i>
-            {{ $t('welcome.questionCta', [recipient.name.capitalize()]) }}
-          </NuxtLinkLocale>
+
+      <li v-if="recipient" class="flex flex-col gap-3 rounded-xl bg-base-100 text-base-content p-4 shadow">
+        <div class="flex items-center gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-full bg-accent text-accent-content font-bold flex items-center justify-center">2</span>
+          <h2 class="font-bold">{{ $t('welcome.responsibleTitle') }}</h2>
         </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="text-2xl font-bold text-primary">{{ recipient.name.capitalize() }}</span>
+          <span class="badge badge-outline h-auto gap-1 py-1 whitespace-nowrap text-neutral">
+            <i class="las la-calendar text-base"></i>
+            {{ $t('welcome.dueDate', [giftDate, timeUntilGiftDate]) }}
+          </span>
+        </div>
+        <div class="grow flex items-start gap-2 rounded-lg border border-dashed border-accent bg-accent/10 px-3 py-2 text-sm">
+          <i class="las la-user-secret text-xl shrink-0"></i>
+          <span>{{ $t('welcome.question', [recipient.name.capitalize()]) }}</span>
+        </div>
+        <NuxtLinkLocale :to="`/groups/${group.id}/members/${recipient.id}/gifts#questions`"
+          class="btn btn-sm btn-primary self-start">
+          <i class="las la-question-circle text-lg"></i>
+          {{ $t('welcome.questionCta', [recipient.name.capitalize()]) }}
+        </NuxtLinkLocale>
       </li>
     </ol>
   </details>

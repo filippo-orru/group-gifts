@@ -23,8 +23,8 @@ const goBack = () => {
                 <i class="las la-arrow-left text-xl"></i>
             </NuxtLinkLocale>
             <NuxtLinkLocale v-else :to="localePath(href ?? '/')"
-                class="btn btn-accent font-bold h-12 w-12 flex items-center justify-center">
-                GG
+                class="btn btn-accent h-12 w-12 flex items-center justify-center">
+                <i class="las la-snowflake text-2xl"></i>
             </NuxtLinkLocale>
             <h1 class="font-bold">{{ title }}</h1>
             <div v-if="$slots.actions || $slots.buttons" class="flex-1 flex items-center justify-end gap-3">

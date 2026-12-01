@@ -229,7 +229,7 @@ export const sendQuestionEmail = async (group: GroupDocument, question: DbQuesti
         groupName: group.name,
         unsubscribeUrl: unsubscribeUrl(settings.unsubscribeToken),
         question: question.question,
-        wishlistUrl: appUrl(settings.locale, `/groups/${group.id}/wishlist`),
+        answerUrl: appUrl(settings.locale, `/answer/${question.accessToken}`),
       }),
     });
   } catch (error) {

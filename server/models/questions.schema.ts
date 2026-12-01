@@ -10,6 +10,8 @@ export interface DbQuestion {
     question: string;
     answer: string | null;
     date: Date;
+    /** Secret in the link of the question email. Lets the member open the group on a device that hasn't joined it. Never sent to clients. */
+    accessToken: string | null;
 }
 
 export const MongoQuestions = defineMongooseModel<DbQuestion>({
@@ -39,6 +41,11 @@ export const MongoQuestions = defineMongooseModel<DbQuestion>({
         date: {
             type: 'date',
             required: true,
+        },
+        accessToken: {
+            type: 'string',
+            required: false,
+            default: null,
         },
     },
 });

@@ -4,6 +4,13 @@ const props = defineProps<{
 }>();
 
 const groupsStore = useGroupsStore();
+const route = useRoute();
+
+const section = ref<HTMLElement | null>(null);
+onMounted(() => {
+  if (route.hash !== '#questions') return;
+  section.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 const sortedQuestions = computed(() => [
   ...props.group.me.questions.filter((q) => !q.answer),
@@ -33,7 +40,7 @@ const answer = async (question: Question) => {
 </script>
 
 <template>
-  <div v-if="sortedQuestions.length > 0" class="flex flex-col gap-3">
+  <div v-if="sortedQuestions.length > 0" ref="section" id="questions" class="flex flex-col gap-3">
     <div class="p-2">
       <h1 class="text-2xl font-bold">{{ $t('questions.myTitle') }}</h1>
       <p class="text-neutral">{{ $t('questions.myDescription') }}</p>

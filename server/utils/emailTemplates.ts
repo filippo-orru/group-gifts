@@ -245,9 +245,13 @@ export const renderNotificationEmail = (data: NotificationEmailData): { subject:
   };
 };
 
-const quoteHtml = (lines: { label: string; text: string; }[]): string => `
+const questionBadge = `<span style="display:inline-block; width:22px; height:22px; margin-right:4px; border-radius:11px; background:${colors.primary}; color:#ffffff; font-size:14px; font-weight:700; line-height:22px; text-align:center; vertical-align:middle;">?</span>`;
+
+const nameLabel = (name: string): string => `<b>${escapeHtml(name)}:</b>`;
+
+const quoteHtml = (lines: { labelHtml: string; text: string; }[]): string => `
 <div style="padding:10px 14px; margin-top:16px; background:${colors.quoteBackground}; border-left:3px solid ${colors.primary}; border-radius:4px;">${lines.map(line => `
-  <p style="margin:0 0 6px; font-size:15px; line-height:1.45; color:${colors.text};"><b>${escapeHtml(line.label)}</b> ${escapeHtml(line.text)}</p>`).join('')}
+  <p style="margin:0 0 6px; font-size:15px; line-height:1.45; color:${colors.text};">${line.labelHtml} ${escapeHtml(line.text)}</p>`).join('')}
 </div>`;
 
 const noteHtml = (text: string): string =>
@@ -262,8 +266,8 @@ interface QuestionEmailBase {
 }
 
 export interface QuestionEmailData extends QuestionEmailBase {
-  /** Where the recipient answers the question */
-  wishlistUrl: string;
+  /** Where the recipient answers the question. Also grants access on devices that haven't joined the group. */
+  answerUrl: string;
 }
 
 /** Tells a member that someone anonymously asked them a question */
@@ -273,14 +277,14 @@ export const renderQuestionEmail = (data: QuestionEmailData): { subject: string;
   const html = renderLayout(t, {
     ...data,
     subject,
-    content: quoteHtml([{ label: '?', text: data.question }]) + noteHtml(t.questionInfo),
-    buttonUrl: data.wishlistUrl,
+    content: quoteHtml([{ labelHtml: questionBadge, text: data.question }]) + noteHtml(t.questionInfo),
+    buttonUrl: data.answerUrl,
     buttonLabel: t.answerQuestion,
   });
   const text = [
     t.greeting(data.recipientName), '',
     subject, `  ${data.question}`, t.questionInfo, '',
-    `${t.answerQuestion}: ${data.wishlistUrl}`, '', '--', t.footer(data.groupName), `${t.unsubscribe}: ${data.unsubscribeUrl}`,
+    `${t.answerQuestion}: ${data.answerUrl}`, '', '--', t.footer(data.groupName), `${t.unsubscribe}: ${data.unsubscribeUrl}`,
   ].join('\n');
   return { subject, html, text };
 };
@@ -300,7 +304,7 @@ export const renderAnswerEmail = (data: AnswerEmailData): { subject: string; htm
   const html = renderLayout(t, {
     ...data,
     subject,
-    content: quoteHtml([{ label: '?', text: data.question }, { label: `${data.memberName}:`, text: data.answer }]) +
+    content: quoteHtml([{ labelHtml: questionBadge, text: data.question }, { labelHtml: nameLabel(data.memberName), text: data.answer }]) +
       noteHtml(t.answerInfo(data.memberName)),
     buttonUrl: data.memberUrl,
     buttonLabel: t.openWishlist(data.memberName),

@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { onGroupUpdate } from "~/server/api/chat/connect";
 import type { DbQuestion } from "~/server/models/questions.schema";
 import type { PostQuestion } from "~/utils/types";
@@ -23,6 +24,7 @@ export default defineEventHandler(async (event) => {
     question,
     answer: null,
     date: new Date(),
+    accessToken: randomBytes(24).toString('base64url'),
   };
   await MongoQuestions.create(dbQuestion);
 

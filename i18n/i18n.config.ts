@@ -64,6 +64,11 @@ export default defineI18nConfig(() => ({
                 myDescription: 'Your friends asked you these questions anonymously. Everyone else in the group can see your answers.',
                 answerPlaceholder: 'Your answer',
                 answer: 'Answer',
+                notJoinedYet: '{0} hasn\'t joined the group yet and wouldn\'t be notified about your question. You can ask once {0} has joined.',
+                noEmailNotifications: '{0} has turned off email notifications and wouldn\'t be notified about your question.',
+            },
+            answerLink: {
+                error: 'This link doesn\'t work anymore. Open Group Gifts on the device you joined the group with.',
             },
             welcome: {
                 title: 'Welcome, {0}!',
@@ -346,6 +351,11 @@ export default defineI18nConfig(() => ({
                 myDescription: 'Deine Freunde haben dir diese Fragen anonym gestellt. Alle anderen in der Gruppe sehen deine Antworten.',
                 answerPlaceholder: 'Deine Antwort',
                 answer: 'Antworten',
+                notJoinedYet: '{0} ist der Gruppe noch nicht beigetreten und würde von deiner Frage nichts mitbekommen. Du kannst fragen, sobald {0} beigetreten ist.',
+                noEmailNotifications: '{0} hat E-Mail-Benachrichtigungen ausgeschaltet und würde von deiner Frage nichts mitbekommen.',
+            },
+            answerLink: {
+                error: 'Dieser Link funktioniert nicht mehr. Öffne Group Gifts auf dem Gerät, mit dem du der Gruppe beigetreten bist.',
             },
             welcome: {
                 title: 'Willkommen, {0}!',

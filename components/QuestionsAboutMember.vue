@@ -20,7 +20,7 @@ const state = ref<'initial' | 'sending' | 'error'>('initial');
 
 const ask = async () => {
   const question = questionInput.value.trim();
-  if (!question || state.value === 'sending') return;
+  if (!question || !props.member.hasEmailNotifications || state.value === 'sending') return;
 
   state.value = 'sending';
   try {
@@ -51,8 +51,9 @@ const ask = async () => {
     </div>
 
     <form class="flex gap-2" @submit.prevent="ask">
-      <input ref="input" class="input input-bordered grow" v-model="questionInput" :placeholder="$t('questions.placeholder')" />
-      <button class="btn btn-primary relative" type="submit" :disabled="!questionInput.trim()">
+      <input ref="input" class="input input-bordered grow" v-model="questionInput" :placeholder="$t('questions.placeholder')"
+        :disabled="!member.hasEmailNotifications" />
+      <button class="btn btn-primary relative" type="submit" :disabled="!member.hasEmailNotifications || !questionInput.trim()">
         <span class="flex items-center gap-2" :class="{ 'invisible': state === 'sending' }">
           <i class="las la-user-secret text-xl"></i>
           {{ $t('questions.ask') }}
@@ -60,7 +61,11 @@ const ask = async () => {
         <span v-if="state === 'sending'" class="absolute loading loading-spinner"></span>
       </button>
     </form>
-    <p class="text-neutral text-sm flex items-center gap-2">
+    <p v-if="!member.hasEmailNotifications" class="text-neutral text-sm flex items-center gap-2">
+      <i class="las la-bell-slash text-lg"></i>
+      {{ $t(member.joined ? 'questions.noEmailNotifications' : 'questions.notJoinedYet', [member.name.capitalize()]) }}
+    </p>
+    <p v-else class="text-neutral text-sm flex items-center gap-2">
       <i class="las la-user-secret text-lg"></i>
       {{ $t('questions.anonymousInfo', [member.name.capitalize()]) }}
     </p>

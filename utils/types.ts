@@ -105,6 +105,8 @@ export interface GroupMember {
     name: string;
     wishlist: OtherMemberWishlistItem[];
     joined: boolean;
+    /** Whether this member gets emails, e.g. about questions asked to them */
+    hasEmailNotifications: boolean;
     myBudget: MyBudget | null;
     memberIdsWithFlexibleBudget: string[];
     otherBudgetSum: number;

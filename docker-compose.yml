@@ -29,7 +29,7 @@ services:
       - traefik
   mongodb:
     image: mongo:8.0.3
-    command: --quiet --wiredTigerEngineConfigString="verbose=[checkpoint_progress:0]"
+    command: --quiet --wiredTigerCacheSizeGB 0.25 --wiredTigerEngineConfigString="verbose=[checkpoint_progress:0]"
     volumes:
       - ./volumes/mongodb:/data/db
     restart: unless-stopped

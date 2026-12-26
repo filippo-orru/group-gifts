@@ -24,18 +24,9 @@ services:
       traefik.http.services.groupgifts.loadbalancer.server.port: "3000"
       kuma.groupgifts.http.name: "Group Gifts"
       kuma.groupgifts.http.url: "https://gifts.filippo-orru.com"
-    networks:
-      - default
-      - traefik
   mongodb:
     image: mongo:8.0.3
     command: --quiet --wiredTigerCacheSizeGB 0.25 --wiredTigerEngineConfigString="verbose=[checkpoint_progress:0]"
     volumes:
       - ./volumes/mongodb:/data/db
     restart: unless-stopped
-
-
-networks:
-  traefik:
-    external: true
-    name: traefik_proxy
